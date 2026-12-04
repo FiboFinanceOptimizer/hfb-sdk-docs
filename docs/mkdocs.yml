@@ -1,0 +1,50 @@
+site_name: "HFB SDK 0.0.14: Writing and Deploying a Strategy"
+site_author: FIBO
+site_url: https://fibofinanceoptimizer.github.io/hfb-sdk-docs/
+repo_url: https://github.com/FiboFinanceOptimizer/hfb-sdk-docs
+edit_uri: edit/main/docs/pages/
+docs_dir: pages
+site_dir: site
+
+# Plain file links + offline search: the built site opens from disk
+# (file://) on lab machines without a web server.
+use_directory_urls: false
+
+validation:
+  links:
+    anchors: warn
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+
+plugins:
+  - search
+  - offline
+
+extra_css:
+  - assets/hfb-highlight.css
+extra_javascript:
+  - assets/hfb-highlight.js
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+nav:
+  - Introduction: index.md
+  - Configuration Metadata: configuration.md
+  - Events: events.md
+  - Sending Orders: sending-orders.md
+  - Telemetry: telemetry.md
+  - Commented Examples: examples.md
+  - Deploying a Strategy: deploying.md

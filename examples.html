@@ -1,0 +1,1375 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="FIBO">
+      
+      
+        <link rel="canonical" href="https://fibofinanceoptimizer.github.io/hfb-sdk-docs/examples.html">
+      
+      
+        <link rel="prev" href="telemetry.html">
+      
+      
+        <link rel="next" href="deploying.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Commented Examples - HFB SDK 0.0.14: Writing and Deploying a Strategy</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.ec1eaa64.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="https://unpkg.com/iframe-worker/shim"></script>
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="assets/hfb-highlight.css">
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#commented-example" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="index.html" title="HFB SDK 0.0.14: Writing and Deploying a Strategy" class="md-header__button md-logo" aria-label="HFB SDK 0.0.14: Writing and Deploying a Strategy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            HFB SDK 0.0.14: Writing and Deploying a Strategy
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Commented Examples
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/FiboFinanceOptimizer/hfb-sdk-docs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="HFB SDK 0.0.14: Writing and Deploying a Strategy" class="md-nav__button md-logo" aria-label="HFB SDK 0.0.14: Writing and Deploying a Strategy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    HFB SDK 0.0.14: Writing and Deploying a Strategy
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/FiboFinanceOptimizer/hfb-sdk-docs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="events.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sending-orders.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sending Orders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="telemetry.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Telemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commented Examples
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="examples.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commented Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-bid-joining-quoter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Bid-Joining Quoter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A Bid-Joining Quoter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuration-and-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration and State
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#startup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Startup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-the-book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading the Book
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deciding-and-sending" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deciding and Sending
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#handling-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Handling Reports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-timer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Timer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limitations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#full-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Full Source
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="deploying.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploying a Strategy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-bid-joining-quoter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Bid-Joining Quoter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A Bid-Joining Quoter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuration-and-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration and State
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#startup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Startup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-the-book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading the Book
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deciding-and-sending" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deciding and Sending
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#handling-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Handling Reports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-timer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Timer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limitations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#full-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Full Source
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="commented-example">Commented Example<a class="headerlink" href="#commented-example" title="Permanent link">&para;</a></h1>
+<h2 id="a-bid-joining-quoter">A Bid-Joining Quoter<a class="headerlink" href="#a-bid-joining-quoter" title="Permanent link">&para;</a></h2>
+<p>To tie the previous sections together, this page walks through a small but complete strategy. It trades one instrument and never has more than one order at the exchange. While it has no position, it keeps a buy order resting at the best bid, moving it whenever the bid moves. When that order fills, it switches sides and rests a sell order for the whole position at the best ask, following the ask the same way. If the book stops being usable (the market isn't open, the spread is too wide, or no updates have arrived for a while), it pulls its order, and if something happens that it doesn't expect, it stops trading altogether.</p>
+<p>Along the way it uses most of what the earlier sections covered: BOOK and REPORT handlers, a periodic timer, NEW, MODIFY and CANCEL orders sent through a template, and both kinds of telemetry, <code>hfb_stats</code> and <code>hfb_printf()</code>. The one thing it leaves out is market depth, since it only ever looks at the top of the book. The whole thing fits in a single <code>strategy.c</code>, which is reproduced in full at the <a href="#full-source">end of the page</a>.</p>
+<p>We'll go through the code in the order that makes it easiest to follow, which isn't the order it has in the file. C needs each function to appear before it's used, so in the actual source the configuration and state come first, followed by <code>halt()</code>, <code>send()</code>, <code>decide()</code>, the three handlers, and finally <code>main()</code>.</p>
+<h3 id="configuration-and-state">Configuration and State<a class="headerlink" href="#configuration-and-state" title="Permanent link">&para;</a></h3>
+<p>The configuration is the one from <a href="configuration.html">Configuration Metadata</a>, trimmed down to a single instrument that is both a book and tradable:</p>
+<div class="highlight"><pre><span></span><code><span class="n">HFB_STRATEGY_CONFIG</span><span class="p">({</span>
+<span class="w">    </span><span class="p">.</span><span class="n">instruments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="p">.</span><span class="n">symbol</span><span class="o">=</span><span class="s">"WDOV26"</span><span class="p">,</span>
+<span class="w">            </span><span class="p">.</span><span class="n">role</span><span class="o">=</span><span class="n">HFB_ROLE_BOOK</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">HFB_ROLE_TRADE</span><span class="p">,</span><span class="w">   </span><span class="c1">// observe and trade</span>
+<span class="w">            </span><span class="p">.</span><span class="n">channel</span><span class="o">=</span><span class="n">HFB_CHANNEL_AUTO</span><span class="w">               </span><span class="c1">// host finds the channel</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">.</span><span class="n">channels</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* channel 78, as in Configuration Metadata */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">.</span><span class="n">orderentry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* as in Configuration Metadata */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">.</span><span class="n">risk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">max_order_quantity</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">min_price</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">max_price</span><span class="o">=</span><span class="mi">61680000</span><span class="p">,</span><span class="w">   </span><span class="p">.</span><span class="n">max_orders</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>Everything specific to the strategy itself is a plain <code>#define</code>. The timing values are written in microseconds, which are easier to think about, and converted to clock cycles once at startup with <code>hfb_us_to_cycles()</code> (see <a href="events.html#microseconds-and-cycles">Microseconds and Cycles</a>):</p>
+<div class="highlight"><pre><span></span><code><span class="cp">#define ORDER_QTY         1u   </span><span class="c1">// size of each entry order</span>
+<span class="cp">#define SPREAD_TICKS      2u   </span><span class="c1">// only quote when the spread is &lt;= 2 ticks</span>
+<span class="cp">#define POLL_US       10000u   </span><span class="c1">// timer period</span>
+<span class="cp">#define ACK_US      2000000u   </span><span class="c1">// longest wait for an OE response</span>
+<span class="cp">#define STALE_US    1000000u   </span><span class="c1">// oldest book we still trust</span>
+<span class="cp">#define MAX_REJECTS       3u   </span><span class="c1">// stop after this many rejections</span>
+</code></pre></div>
+<p>The strategy state lives in a single static struct:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// What the one outstanding request is, if any.</span>
+<span class="k">enum</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">IDLE</span><span class="p">,</span><span class="w"> </span><span class="n">NEW_SENT</span><span class="p">,</span><span class="w"> </span><span class="n">MODIFY_SENT</span><span class="p">,</span><span class="w"> </span><span class="n">CANCEL_SENT</span><span class="w"> </span><span class="p">};</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// cached at startup</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">tick</span><span class="p">,</span><span class="w"> </span><span class="n">poll_cycles</span><span class="p">;</span><span class="w">         </span><span class="c1">// price tick; timer period in cycles</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">ack_cycles</span><span class="p">,</span><span class="w"> </span><span class="n">stale_cycles</span><span class="p">;</span><span class="w">  </span><span class="c1">// ACK_US and STALE_US in cycles</span>
+<span class="w">    </span><span class="c1">// market</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">bid</span><span class="p">,</span><span class="w"> </span><span class="n">ask</span><span class="p">;</span><span class="w">                  </span><span class="c1">// last best bid and ask</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">book_ok</span><span class="p">;</span><span class="w">                   </span><span class="c1">// 1 if the book is fit to quote on</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">timer_started</span><span class="p">;</span><span class="w">             </span><span class="c1">// the timer is armed once, on the first book</span>
+<span class="w">    </span><span class="c1">// our single order</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">id</span><span class="p">;</span><span class="w">                        </span><span class="c1">// its client ID (clOrdID)</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">live</span><span class="p">;</span><span class="w">                      </span><span class="c1">// 1 while it rests at the exchange</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">side</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="p">,</span><span class="w"> </span><span class="n">quantity</span><span class="p">;</span><span class="w">     </span><span class="c1">// as last confirmed</span>
+<span class="w">    </span><span class="c1">// the one request waiting for its report</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">pending</span><span class="p">;</span><span class="w">                   </span><span class="c1">// IDLE, NEW_SENT, MODIFY_SENT or CANCEL_SENT</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">requested_price</span><span class="p">;</span><span class="w">           </span><span class="c1">// price asked for by that request</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">pending_since</span><span class="p">;</span><span class="w">             </span><span class="c1">// cycle at which it was sent</span>
+<span class="w">    </span><span class="c1">// position and safety</span>
+<span class="w">    </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">position</span><span class="p">;</span><span class="w">                   </span><span class="c1">// net quantity bought in this session</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">rejections</span><span class="p">;</span><span class="w">                </span><span class="c1">// rejections so far</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">halted</span><span class="p">;</span><span class="w">                    </span><span class="c1">// 1 once the strategy has stopped trading</span>
+<span class="p">}</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+</code></pre></div>
+<p>Most of the design hinges on <code>pending</code>. The strategy never sends a request while the previous one is still waiting for its report. That makes it a little slower to react, but in exchange every report lines up with exactly one request, and these few fields are all the bookkeeping it needs.</p>
+<p>When something goes wrong, the strategy calls <code>halt()</code>, which stops trading and writes the reason to <code>strategy.log</code>. Checking <code>s.halted</code> first keeps the message from being printed more than once:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Stop trading for good, logging why (only the first reason is logged).</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">halt</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">reason</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">halted</span><span class="p">)</span>
+<span class="w">        </span><span class="n">hfb_printf</span><span class="p">(</span><span class="s">"halted: %s (position %d)"</span><span class="p">,</span><span class="w"> </span><span class="n">reason</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">s</span><span class="p">.</span><span class="n">position</span><span class="p">);</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">halted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="startup">Startup<a class="headerlink" href="#startup" title="Permanent link">&para;</a></h3>
+<p><code>main()</code> takes care of everything that only has to happen once. It reads the instrument's tick, filled in by the host, converts the timing parameters to cycles, and creates the order template. If any of that fails, there's no point trading with bad values, so it returns straight away:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Session, account, security ID, segment and identity are filled in by</span>
+<span class="cm">     * the SDK; we only choose the order type and time-in-force. */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">hfb_order_t</span><span class="w"> </span><span class="n">initial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HFB_LIMIT</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">tif</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HFB_DAY</span><span class="w"> </span><span class="p">};</span>
+
+<span class="w">    </span><span class="c1">// Convert the timing parameters from microseconds to cycles, once.</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">poll_cycles</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">hfb_us_to_cycles</span><span class="p">(</span><span class="n">POLL_US</span><span class="p">);</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">ack_cycles</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_us_to_cycles</span><span class="p">(</span><span class="n">ACK_US</span><span class="p">);</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">stale_cycles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_us_to_cycles</span><span class="p">(</span><span class="n">STALE_US</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">tick</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_instrument_tick</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">tick</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">poll_cycles</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">ack_cycles</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">stale_cycles</span><span class="w"> </span><span class="o">||</span>
+<span class="w">        </span><span class="n">hfb_order_init</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">initial</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HFB_ACCEPTED</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">HFB_BAD_RECORD</span><span class="p">;</span><span class="w">     </span><span class="c1">// don't trade with bad values</span>
+
+<span class="w">    </span><span class="n">hfb_on_book</span><span class="p">(</span><span class="n">on_book</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hfb_on_report</span><span class="p">(</span><span class="n">on_report</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hfb_on_timer</span><span class="p">(</span><span class="n">on_timer</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hfb_run</span><span class="p">();</span><span class="w">              </span><span class="c1">// returns only if the strategy exits</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="reading-the-book">Reading the Book<a class="headerlink" href="#reading-the-book" title="Permanent link">&para;</a></h3>
+<p>The BOOK handler doesn't make any decisions itself. It records the best bid and ask and works out whether the book is fit to quote on. The spread limit is measured in ticks rather than in price units, so the same code works for any instrument:</p>
+<div class="highlight"><pre><span></span><code><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">on_book</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">hfb_top_book_t</span><span class="w"> </span><span class="n">book</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hfb_read_top_book</span><span class="p">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">book</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">symbol</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span><span class="w"> </span><span class="c1">// not a book for our instrument</span>
+
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">bid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">bid</span><span class="p">;</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">ask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">ask</span><span class="p">;</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">book_ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_OPEN</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w">                    </span><span class="c1">// market open</span>
+<span class="w">                </span><span class="n">book</span><span class="p">.</span><span class="n">bid_qty</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">ask_qty</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w">       </span><span class="c1">// both sides present</span>
+<span class="w">                </span><span class="n">book</span><span class="p">.</span><span class="n">ask</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">bid</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w">                        </span><span class="c1">// not crossed</span>
+<span class="w">                </span><span class="n">book</span><span class="p">.</span><span class="n">ask</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">bid</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">tick</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">SPREAD_TICKS</span><span class="p">;</span><span class="w"> </span><span class="c1">// spread narrow enough</span>
+
+<span class="w">    </span><span class="c1">// Start the timer on the first book only; from then on it re-arms itself.</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">timer_started</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">hfb_timer_arm</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">poll_cycles</span><span class="p">);</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">timer_started</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">decide</span><span class="p">(</span><span class="n">event</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The handler also starts the timer, but only on the first book. After that, the timer re-arms itself from its own handler, so it ticks at a steady rate however busy the market is. If we armed it here on every book, each new book would push the deadline back, and in an active market the timer would never fire.</p>
+<h3 id="deciding-and-sending">Deciding and Sending<a class="headerlink" href="#deciding-and-sending" title="Permanent link">&para;</a></h3>
+<p>Every handler updates the state and then calls <code>decide()</code>, which is the only place where trading decisions are made. The side to quote depends on the position: with no position we buy at the bid, and once we're long we sell at the ask:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Look at the current state and send at most one command.</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">halted</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span><span class="w"> </span><span class="c1">// one request in flight at a time</span>
+
+<span class="w">    </span><span class="c1">// Flat: buy at the bid. Long: sell at the ask.</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">side</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">position</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">HFB_ASK</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">HFB_BID</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">side</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_BID</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">bid</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">ask</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">live</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">book_ok</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">side</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">side</span><span class="p">)</span>
+<span class="w">            </span><span class="c1">// bad book, or a buy left over after a partial fill</span>
+<span class="w">            </span><span class="n">send</span><span class="p">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">HFB_CANCEL</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">side</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">        </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">target</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">price</span><span class="p">)</span>
+<span class="w">            </span><span class="c1">// the best price moved: follow it</span>
+<span class="w">            </span><span class="n">send</span><span class="p">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">HFB_MODIFY</span><span class="p">,</span><span class="w"> </span><span class="n">side</span><span class="p">,</span><span class="w"> </span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">quantity</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">book_ok</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// No order: enter with ORDER_QTY, or exit the whole position.</span>
+<span class="w">        </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">quantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">side</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_ASK</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">s</span><span class="p">.</span><span class="n">position</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ORDER_QTY</span><span class="p">;</span>
+<span class="w">        </span><span class="n">send</span><span class="p">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">HFB_NEW</span><span class="p">,</span><span class="w"> </span><span class="n">side</span><span class="p">,</span><span class="w"> </span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="n">quantity</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>If there's no live order, a NEW goes out as soon as the book is usable. If there is one, the order is cancelled when the book has become unusable or when the order is on the wrong side, and a new one goes out once the cancel is confirmed. Being on the wrong side happens after a partial fill: the strategy is now long, but its order is still a buy. Otherwise, if the best price has moved away from the order, the order is modified to follow it, and if it hasn't, there's nothing to do.</p>
+<p><code>send()</code> is a thin wrapper around <code>hfb_order_send()</code> that also records what was sent:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Send one command for our order and record it as the pending request.</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">opcode</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">side</span><span class="p">,</span>
+<span class="w">                 </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">price</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">quantity</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* No need to zero the struct: only the fields selected by the mask</span>
+<span class="cm">     * below are read. */</span>
+<span class="w">    </span><span class="n">hfb_order_t</span><span class="w"> </span><span class="n">order</span><span class="p">;</span>
+<span class="w">    </span><span class="n">order</span><span class="p">.</span><span class="n">opcode</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">opcode</span><span class="p">;</span>
+<span class="w">    </span><span class="n">order</span><span class="p">.</span><span class="n">side</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="n">side</span><span class="p">;</span>
+<span class="w">    </span><span class="n">order</span><span class="p">.</span><span class="n">price</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="w">    </span><span class="n">order</span><span class="p">.</span><span class="n">quantity</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">quantity</span><span class="p">;</span>
+<span class="w">    </span><span class="c1">// A NEW gets a fresh ID; MODIFY and CANCEL refer to the existing order.</span>
+<span class="w">    </span><span class="n">order</span><span class="p">.</span><span class="n">client_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">opcode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_NEW</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">hfb_next_client_id</span><span class="p">()</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">id</span><span class="p">;</span>
+<span class="w">    </span><span class="n">order</span><span class="p">.</span><span class="n">timestamp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_order_timestamp</span><span class="p">(</span><span class="n">event</span><span class="p">);</span><span class="w">   </span><span class="c1">// for latency measurement</span>
+
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_order_send</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">order</span><span class="p">,</span><span class="w"> </span><span class="n">HFB_ORDER_DYNAMIC</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_RISK_REJECTED</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_BAD_RECORD</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">++</span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">rejected</span><span class="p">;</span>
+<span class="w">        </span><span class="n">halt</span><span class="p">(</span><span class="s">"order refused locally"</span><span class="p">);</span><span class="w">   </span><span class="c1">// our own logic is wrong</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HFB_ACCEPTED</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">++</span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">busy</span><span class="p">;</span><span class="w">          </span><span class="c1">// FULL, BUSY, DISABLED: try again later</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Accepted: the command is on its way to the exchange.</span>
+<span class="w">    </span><span class="o">++</span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">orders</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">opcode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_NEW</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// A new order replaces the old one in our state right away.</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">order</span><span class="p">.</span><span class="n">client_id</span><span class="p">;</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">live</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">side</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">side</span><span class="p">;</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">quantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">quantity</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// MODIFY and CANCEL only take effect when their report arrives.</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">opcode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_NEW</span><span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="n">NEW_SENT</span>
+<span class="w">              </span><span class="o">:</span><span class="w"> </span><span class="n">opcode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_MODIFY</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">MODIFY_SENT</span>
+<span class="w">                                     </span><span class="o">:</span><span class="w"> </span><span class="n">CANCEL_SENT</span><span class="p">;</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">requested_price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">pending_since</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_cycles</span><span class="p">();</span><span class="w">     </span><span class="c1">// start the acknowledgement clock</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Failures fall into two groups. <code>HFB_FULL</code>, <code>HFB_BUSY</code> and <code>HFB_DISABLED</code> are temporary, so <code>send()</code> records nothing and <code>decide()</code> tries again on the next event. <code>HFB_RISK_REJECTED</code> and <code>HFB_BAD_RECORD</code> mean the strategy itself got something wrong: it built a malformed order, or one the risk guard won't accept, such as a price outside the limits or one order too many for the budget. Trying again won't help, so it halts.</p>
+<p>You may notice that every command, MODIFY and CANCEL included, uses <code>HFB_ORDER_DYNAMIC</code>. With only one order on the instrument, a MODIFY or CANCEL could get away with fewer fields (see <a href="sending-orders.html#modifying-and-cancelling-orders">Modifying and Cancelling Orders</a>). Writing all of them keeps <code>send()</code> simple, though, and makes sure the template always describes the order being acted on, even if a failed attempt left other values in it. The price and quantity of 0 on a CANCEL are harmless, since the risk guard doesn't check them on cancels.</p>
+<p>MODIFY and CANCEL reuse <code>s.id</code>. Sending a MODIFY doesn't touch <code>s.price</code> either; that only changes once the exchange confirms the modification.</p>
+<h3 id="handling-reports">Handling Reports<a class="headerlink" href="#handling-reports" title="Permanent link">&para;</a></h3>
+<p>While the BOOK handler only feeds decisions, the REPORT handler is where the order's state actually changes. It starts by copying the report's identity into <code>hfb_stats</code>, so the host can see the latest report, and then ignores anything that isn't about the current order. Fills don't happen often, so each one gets printed:</p>
+<div class="highlight"><pre><span></span><code><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">on_report</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">hfb_report_t</span><span class="w"> </span><span class="n">r</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hfb_read_report</span><span class="p">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">r</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">++</span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">abi_errors</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Let the host see the latest report, whatever order it is about.</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_id_low</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">r</span><span class="p">.</span><span class="n">client_id</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_id_high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)(</span><span class="n">r</span><span class="p">.</span><span class="n">client_id</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">32</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_opcode</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">opcode</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_symbol</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">symbol</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">client_id</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">id</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span><span class="w"> </span><span class="c1">// not about our current order</span>
+
+<span class="w">    </span><span class="c1">// Status '8' is a rejection, whatever kind of acknowledgement carries it.</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">opcode</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HFB_TRADE_REPORT</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">'8'</span><span class="p">)</span>
+<span class="w">        </span><span class="n">r</span><span class="p">.</span><span class="n">opcode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HFB_REJECT_REPORT</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">opcode</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_TRADE_REPORT</span><span class="p">:</span>
+<span class="w">        </span><span class="c1">// Count each (possibly partial) fill into the position.</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">position</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">side</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_BID</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">r</span><span class="p">.</span><span class="n">last_qty</span>
+<span class="w">                                        </span><span class="o">:</span><span class="w"> </span><span class="o">-</span><span class="p">(</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">r</span><span class="p">.</span><span class="n">last_qty</span><span class="p">;</span>
+<span class="w">        </span><span class="n">hfb_printf</span><span class="p">(</span><span class="s">"fill %s %llu @ %llu, position %d"</span><span class="p">,</span>
+<span class="w">                   </span><span class="n">s</span><span class="p">.</span><span class="n">side</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_BID</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"buy"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"sell"</span><span class="p">,</span>
+<span class="w">                   </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">r</span><span class="p">.</span><span class="n">last_qty</span><span class="p">,</span>
+<span class="w">                   </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">r</span><span class="p">.</span><span class="n">last_price</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">s</span><span class="p">.</span><span class="n">position</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">leaves_or_cum_qty</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">            </span><span class="n">s</span><span class="p">.</span><span class="n">live</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">            </span><span class="c1">// fully filled</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">NEW_SENT</span><span class="p">)</span>
+<span class="w">            </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IDLE</span><span class="p">;</span><span class="w">      </span><span class="c1">// a fill proves the NEW was accepted</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_NEW_REPORT</span><span class="p">:</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IDLE</span><span class="p">;</span><span class="w">          </span><span class="c1">// the order is now resting</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_MODIFY_REPORT</span><span class="p">:</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">requested_price</span><span class="p">;</span><span class="w">   </span><span class="c1">// only now does the price change</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IDLE</span><span class="p">;</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_CANCEL_REPORT</span><span class="p">:</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">live</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IDLE</span><span class="p">;</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_REJECT_REPORT</span><span class="p">:</span>
+<span class="w">        </span><span class="o">++</span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">rejected</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">NEW_SENT</span><span class="p">)</span>
+<span class="w">            </span><span class="n">s</span><span class="p">.</span><span class="n">live</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">            </span><span class="c1">// the order never existed</span>
+<span class="w">        </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">CANCEL_SENT</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">live</span><span class="p">)</span>
+<span class="w">            </span><span class="n">halt</span><span class="p">(</span><span class="s">"cancel rejected"</span><span class="p">);</span><span class="w">   </span><span class="c1">// we can't pull our own order</span>
+<span class="w">        </span><span class="c1">// a rejected MODIFY leaves the order live at its old price</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IDLE</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">++</span><span class="n">s</span><span class="p">.</span><span class="n">rejections</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">MAX_REJECTS</span><span class="p">)</span>
+<span class="w">            </span><span class="n">halt</span><span class="p">(</span><span class="s">"too many rejections"</span><span class="p">);</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">decide</span><span class="p">(</span><span class="n">event</span><span class="p">);</span><span class="w">                 </span><span class="c1">// act on the new state right away</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Some things here are easy to miss:</p>
+<ul>
+<li>Status <code>'8'</code> means rejected, and the handler treats it that way on any acknowledgement, not only on a NEW.</li>
+<li>The position is updated from <code>last_qty</code> on every fill, so partial fills add up correctly. The order only counts as gone once nothing is left (<code>leaves_or_cum_qty == 0</code>).</li>
+<li>A fill can arrive while a MODIFY or CANCEL is pending, if the order gets filled before the exchange gets to the request. <code>pending</code> then stays set until the request's own answer comes back, which is usually a rejection, since by then the order no longer exists. That's what the <code>s.live</code> check is for: without it, that harmless rejection would halt the strategy.</li>
+<li>The handler ends with a call to <code>decide()</code>, so after a fill or a cancel the next order goes out immediately instead of waiting for the next book.</li>
+</ul>
+<h3 id="the-timer">The Timer<a class="headerlink" href="#the-timer" title="Permanent link">&para;</a></h3>
+<p>The timer covers whatever has to happen even when no other events arrive:</p>
+<div class="highlight"><pre><span></span><code><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">on_timer</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">now</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_cycles</span><span class="p">();</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">hfb_last_book_cycles</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">stale_cycles</span><span class="p">)</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">book_ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">             </span><span class="c1">// market data stopped: pull the quote</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">pending_since</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">ack_cycles</span><span class="p">)</span>
+<span class="w">        </span><span class="n">halt</span><span class="p">(</span><span class="s">"no answer from OE"</span><span class="p">);</span><span class="w"> </span><span class="c1">// we no longer know our order's state</span>
+
+<span class="w">    </span><span class="n">decide</span><span class="p">(</span><span class="n">event</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hfb_timer_arm</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">poll_cycles</span><span class="p">);</span><span class="w">  </span><span class="c1">// the timer is one-shot: re-arm it</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>It checks two things. If no book has arrived for <code>STALE_US</code>, the book is marked unusable and <code>decide()</code> pulls the quote; an order resting on stale prices is the easiest way to get picked off. If a request has gone unanswered for <code>ACK_US</code>, the strategy no longer knows the real state of its order, and rather than guess, it halts.</p>
+<h3 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">&para;</a></h3>
+<p>This example is meant to be read, not run against a real market. A production strategy would at least have to deal with the following:</p>
+<ul>
+<li>Once halted, it does nothing at all, not even pulling a live order. Someone has to compare its state with the exchange's and restart it.</li>
+<li>Business rejects don't carry the order's client ID, so the ID check filters them out, and the strategy only notices them when the acknowledgement times out.</li>
+<li>It only knows its position from this session's fills. There's no position limit beyond the size of a single entry order, and no profit target or stop loss: the exit sell follows the ask wherever it goes.</li>
+<li>There's no rate limit. In a fast market it sends one MODIFY per price change, as fast as the exchange answers them.</li>
+</ul>
+<h3 id="full-source">Full Source<a class="headerlink" href="#full-source" title="Permanent link">&para;</a></h3>
+<p>Here is the whole strategy in one file, in the order the compiler needs. The configuration block uses the values from <a href="configuration.html">Configuration Metadata</a>, which describe one specific lab setup, so check them against your environment first. If you want to try it, save the file as <code>strategy.c</code> in its own directory and follow <a href="deploying.html">Deploying a Strategy</a>.</p>
+<div class="highlight"><pre><span></span><code><span class="cm">/*</span>
+<span class="cm"> * Bid-joining quoter: rests a buy at the best bid while flat, then a sell</span>
+<span class="cm"> * for the whole position at the best ask once filled. One order at a time.</span>
+<span class="cm"> */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"hfb.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"hfb_host.h"</span>
+
+<span class="c1">// ---- Configuration ----------------------------------------------------</span>
+
+<span class="n">HFB_STRATEGY_CONFIG</span><span class="p">({</span>
+<span class="w">    </span><span class="p">.</span><span class="n">instruments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="p">.</span><span class="n">symbol</span><span class="o">=</span><span class="s">"WDOV26"</span><span class="p">,</span>
+<span class="w">            </span><span class="p">.</span><span class="n">role</span><span class="o">=</span><span class="n">HFB_ROLE_BOOK</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">HFB_ROLE_TRADE</span><span class="p">,</span><span class="w">   </span><span class="c1">// observe and trade</span>
+<span class="w">            </span><span class="p">.</span><span class="n">channel</span><span class="o">=</span><span class="n">HFB_CHANNEL_AUTO</span><span class="w">               </span><span class="c1">// host finds the channel</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">.</span><span class="n">channels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="p">.</span><span class="n">id</span><span class="o">=</span><span class="mi">78</span><span class="p">,</span>
+<span class="w">            </span><span class="p">.</span><span class="n">definition</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">group</span><span class="o">=</span><span class="s">"233.252.8.21"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="o">=</span><span class="mi">10078</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">intf</span><span class="o">=</span><span class="n">HFB_HOST_NIC</span><span class="p">(</span><span class="s">"lo"</span><span class="p">)},</span>
+<span class="w">            </span><span class="p">.</span><span class="n">snapshot</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">group</span><span class="o">=</span><span class="s">"233.252.8.19"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="o">=</span><span class="mi">30078</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">intf</span><span class="o">=</span><span class="n">HFB_HOST_NIC</span><span class="p">(</span><span class="s">"lo"</span><span class="p">)},</span>
+<span class="w">            </span><span class="p">.</span><span class="n">incremental</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">group</span><span class="o">=</span><span class="s">"233.252.8.20"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="o">=</span><span class="mi">20078</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">intf</span><span class="o">=</span><span class="n">HFB_FPGA_PORT</span><span class="p">(</span><span class="mi">0</span><span class="p">)}</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">.</span><span class="n">orderentry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">address</span><span class="o">=</span><span class="s">"10.245.68.66"</span><span class="p">,</span><span class="w">      </span><span class="p">.</span><span class="n">port</span><span class="o">=</span><span class="mi">8090</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">account</span><span class="o">=</span><span class="mi">999</span><span class="p">,</span><span class="w">                 </span><span class="p">.</span><span class="n">session_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">session_version</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="w">           </span><span class="p">.</span><span class="n">password</span><span class="o">=</span><span class="s">"12345"</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">sender_location</span><span class="o">=</span><span class="s">"DMAHFBIC"</span><span class="p">,</span><span class="w">  </span><span class="p">.</span><span class="n">entering_trader</span><span class="o">=</span><span class="s">"FIBO"</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">keepalive_ms</span><span class="o">=</span><span class="mi">60000</span><span class="p">,</span><span class="w">          </span><span class="p">.</span><span class="n">entering_firm</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">client_app_name</span><span class="o">=</span><span class="s">"HFB100-OE"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">client_app_version</span><span class="o">=</span><span class="s">"v1.0"</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">cancel_on_disconnect_type</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">cod_timeout_window_ms</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">.</span><span class="n">risk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">max_order_quantity</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">min_price</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">max_price</span><span class="o">=</span><span class="mi">61680000</span><span class="p">,</span><span class="w">   </span><span class="p">.</span><span class="n">max_orders</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="p">});</span>
+
+<span class="c1">// ---- Parameters -------------------------------------------------------</span>
+
+<span class="cp">#define ORDER_QTY         1u   </span><span class="c1">// size of each entry order</span>
+<span class="cp">#define SPREAD_TICKS      2u   </span><span class="c1">// only quote when the spread is &lt;= 2 ticks</span>
+<span class="cp">#define POLL_US       10000u   </span><span class="c1">// timer period</span>
+<span class="cp">#define ACK_US      2000000u   </span><span class="c1">// longest wait for an OE response</span>
+<span class="cp">#define STALE_US    1000000u   </span><span class="c1">// oldest book we still trust</span>
+<span class="cp">#define MAX_REJECTS       3u   </span><span class="c1">// stop after this many rejections</span>
+
+<span class="c1">// ---- State ------------------------------------------------------------</span>
+
+<span class="c1">// What the one outstanding request is, if any.</span>
+<span class="k">enum</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">IDLE</span><span class="p">,</span><span class="w"> </span><span class="n">NEW_SENT</span><span class="p">,</span><span class="w"> </span><span class="n">MODIFY_SENT</span><span class="p">,</span><span class="w"> </span><span class="n">CANCEL_SENT</span><span class="w"> </span><span class="p">};</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// cached at startup</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">tick</span><span class="p">,</span><span class="w"> </span><span class="n">poll_cycles</span><span class="p">;</span><span class="w">         </span><span class="c1">// price tick; timer period in cycles</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">ack_cycles</span><span class="p">,</span><span class="w"> </span><span class="n">stale_cycles</span><span class="p">;</span><span class="w">  </span><span class="c1">// ACK_US and STALE_US in cycles</span>
+<span class="w">    </span><span class="c1">// market</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">bid</span><span class="p">,</span><span class="w"> </span><span class="n">ask</span><span class="p">;</span><span class="w">                  </span><span class="c1">// last best bid and ask</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">book_ok</span><span class="p">;</span><span class="w">                   </span><span class="c1">// 1 if the book is fit to quote on</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">timer_started</span><span class="p">;</span><span class="w">             </span><span class="c1">// the timer is armed once, on the first book</span>
+<span class="w">    </span><span class="c1">// our single order</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">id</span><span class="p">;</span><span class="w">                        </span><span class="c1">// its client ID (clOrdID)</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">live</span><span class="p">;</span><span class="w">                      </span><span class="c1">// 1 while it rests at the exchange</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">side</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="p">,</span><span class="w"> </span><span class="n">quantity</span><span class="p">;</span><span class="w">     </span><span class="c1">// as last confirmed</span>
+<span class="w">    </span><span class="c1">// the one request waiting for its report</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">pending</span><span class="p">;</span><span class="w">                   </span><span class="c1">// IDLE, NEW_SENT, MODIFY_SENT or CANCEL_SENT</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">requested_price</span><span class="p">;</span><span class="w">           </span><span class="c1">// price asked for by that request</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">pending_since</span><span class="p">;</span><span class="w">             </span><span class="c1">// cycle at which it was sent</span>
+<span class="w">    </span><span class="c1">// position and safety</span>
+<span class="w">    </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">position</span><span class="p">;</span><span class="w">                   </span><span class="c1">// net quantity bought in this session</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">rejections</span><span class="p">;</span><span class="w">                </span><span class="c1">// rejections so far</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">halted</span><span class="p">;</span><span class="w">                    </span><span class="c1">// 1 once the strategy has stopped trading</span>
+<span class="p">}</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+
+<span class="c1">// ---- Helpers ----------------------------------------------------------</span>
+
+<span class="c1">// Stop trading for good, logging why (only the first reason is logged).</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">halt</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">reason</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">halted</span><span class="p">)</span>
+<span class="w">        </span><span class="n">hfb_printf</span><span class="p">(</span><span class="s">"halted: %s (position %d)"</span><span class="p">,</span><span class="w"> </span><span class="n">reason</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">s</span><span class="p">.</span><span class="n">position</span><span class="p">);</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">halted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Send one command for our order and record it as the pending request.</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">opcode</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">side</span><span class="p">,</span>
+<span class="w">                 </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">price</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">quantity</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* No need to zero the struct: only the fields selected by the mask</span>
+<span class="cm">     * below are read. */</span>
+<span class="w">    </span><span class="n">hfb_order_t</span><span class="w"> </span><span class="n">order</span><span class="p">;</span>
+<span class="w">    </span><span class="n">order</span><span class="p">.</span><span class="n">opcode</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">opcode</span><span class="p">;</span>
+<span class="w">    </span><span class="n">order</span><span class="p">.</span><span class="n">side</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="n">side</span><span class="p">;</span>
+<span class="w">    </span><span class="n">order</span><span class="p">.</span><span class="n">price</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="w">    </span><span class="n">order</span><span class="p">.</span><span class="n">quantity</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">quantity</span><span class="p">;</span>
+<span class="w">    </span><span class="c1">// A NEW gets a fresh ID; MODIFY and CANCEL refer to the existing order.</span>
+<span class="w">    </span><span class="n">order</span><span class="p">.</span><span class="n">client_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">opcode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_NEW</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">hfb_next_client_id</span><span class="p">()</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">id</span><span class="p">;</span>
+<span class="w">    </span><span class="n">order</span><span class="p">.</span><span class="n">timestamp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_order_timestamp</span><span class="p">(</span><span class="n">event</span><span class="p">);</span><span class="w">   </span><span class="c1">// for latency measurement</span>
+
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_order_send</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">order</span><span class="p">,</span><span class="w"> </span><span class="n">HFB_ORDER_DYNAMIC</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_RISK_REJECTED</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_BAD_RECORD</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">++</span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">rejected</span><span class="p">;</span>
+<span class="w">        </span><span class="n">halt</span><span class="p">(</span><span class="s">"order refused locally"</span><span class="p">);</span><span class="w">   </span><span class="c1">// our own logic is wrong</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HFB_ACCEPTED</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">++</span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">busy</span><span class="p">;</span><span class="w">          </span><span class="c1">// FULL, BUSY, DISABLED: try again later</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Accepted: the command is on its way to the exchange.</span>
+<span class="w">    </span><span class="o">++</span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">orders</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">opcode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_NEW</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// A new order replaces the old one in our state right away.</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">order</span><span class="p">.</span><span class="n">client_id</span><span class="p">;</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">live</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">side</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">side</span><span class="p">;</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">quantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">quantity</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// MODIFY and CANCEL only take effect when their report arrives.</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">opcode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_NEW</span><span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="n">NEW_SENT</span>
+<span class="w">              </span><span class="o">:</span><span class="w"> </span><span class="n">opcode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_MODIFY</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">MODIFY_SENT</span>
+<span class="w">                                     </span><span class="o">:</span><span class="w"> </span><span class="n">CANCEL_SENT</span><span class="p">;</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">requested_price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">pending_since</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_cycles</span><span class="p">();</span><span class="w">     </span><span class="c1">// start the acknowledgement clock</span>
+<span class="p">}</span>
+
+<span class="c1">// Look at the current state and send at most one command.</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">halted</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span><span class="w">                    </span><span class="c1">// one request in flight at a time</span>
+
+<span class="w">    </span><span class="c1">// Flat: buy at the bid. Long: sell at the ask.</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">side</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">position</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">HFB_ASK</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">HFB_BID</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">side</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_BID</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">bid</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">ask</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">live</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">book_ok</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">side</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">side</span><span class="p">)</span>
+<span class="w">            </span><span class="c1">// bad book, or a buy left over after a partial fill</span>
+<span class="w">            </span><span class="n">send</span><span class="p">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">HFB_CANCEL</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">side</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">        </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">target</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">price</span><span class="p">)</span>
+<span class="w">            </span><span class="c1">// the best price moved: follow it</span>
+<span class="w">            </span><span class="n">send</span><span class="p">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">HFB_MODIFY</span><span class="p">,</span><span class="w"> </span><span class="n">side</span><span class="p">,</span><span class="w"> </span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">quantity</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">book_ok</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// No order: enter with ORDER_QTY, or exit the whole position.</span>
+<span class="w">        </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">quantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">side</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_ASK</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">s</span><span class="p">.</span><span class="n">position</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ORDER_QTY</span><span class="p">;</span>
+<span class="w">        </span><span class="n">send</span><span class="p">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">HFB_NEW</span><span class="p">,</span><span class="w"> </span><span class="n">side</span><span class="p">,</span><span class="w"> </span><span class="n">target</span><span class="p">,</span><span class="w"> </span><span class="n">quantity</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// ---- Event handlers ---------------------------------------------------</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">on_book</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">hfb_top_book_t</span><span class="w"> </span><span class="n">book</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hfb_read_top_book</span><span class="p">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">book</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">symbol</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span><span class="w">                    </span><span class="c1">// not a book for our instrument</span>
+
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">bid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">bid</span><span class="p">;</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">ask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">ask</span><span class="p">;</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">book_ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_OPEN</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w">                    </span><span class="c1">// market open</span>
+<span class="w">                </span><span class="n">book</span><span class="p">.</span><span class="n">bid_qty</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">ask_qty</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w">       </span><span class="c1">// both sides present</span>
+<span class="w">                </span><span class="n">book</span><span class="p">.</span><span class="n">ask</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">bid</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w">                        </span><span class="c1">// not crossed</span>
+<span class="w">                </span><span class="n">book</span><span class="p">.</span><span class="n">ask</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">bid</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">tick</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">SPREAD_TICKS</span><span class="p">;</span><span class="w"> </span><span class="c1">// spread narrow enough</span>
+
+<span class="w">    </span><span class="c1">// Start the timer on the first book only; from then on it re-arms itself.</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">timer_started</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">hfb_timer_arm</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">poll_cycles</span><span class="p">);</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">timer_started</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">decide</span><span class="p">(</span><span class="n">event</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">on_report</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">hfb_report_t</span><span class="w"> </span><span class="n">r</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hfb_read_report</span><span class="p">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">r</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">++</span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">abi_errors</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Let the host see the latest report, whatever order it is about.</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_id_low</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">r</span><span class="p">.</span><span class="n">client_id</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_id_high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)(</span><span class="n">r</span><span class="p">.</span><span class="n">client_id</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">32</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_opcode</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">opcode</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_symbol</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">symbol</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">client_id</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">id</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span><span class="w">                    </span><span class="c1">// not about our current order</span>
+
+<span class="w">    </span><span class="c1">// Status '8' is a rejection, whatever kind of acknowledgement carries it.</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">opcode</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HFB_TRADE_REPORT</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">'8'</span><span class="p">)</span>
+<span class="w">        </span><span class="n">r</span><span class="p">.</span><span class="n">opcode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HFB_REJECT_REPORT</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">opcode</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_TRADE_REPORT</span><span class="p">:</span>
+<span class="w">        </span><span class="c1">// Count each (possibly partial) fill into the position.</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">position</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">side</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_BID</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">r</span><span class="p">.</span><span class="n">last_qty</span>
+<span class="w">                                        </span><span class="o">:</span><span class="w"> </span><span class="o">-</span><span class="p">(</span><span class="kt">int32_t</span><span class="p">)</span><span class="n">r</span><span class="p">.</span><span class="n">last_qty</span><span class="p">;</span>
+<span class="w">        </span><span class="n">hfb_printf</span><span class="p">(</span><span class="s">"fill %s %llu @ %llu, position %d"</span><span class="p">,</span>
+<span class="w">                   </span><span class="n">s</span><span class="p">.</span><span class="n">side</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">HFB_BID</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"buy"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"sell"</span><span class="p">,</span>
+<span class="w">                   </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">r</span><span class="p">.</span><span class="n">last_qty</span><span class="p">,</span>
+<span class="w">                   </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="p">)</span><span class="n">r</span><span class="p">.</span><span class="n">last_price</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">s</span><span class="p">.</span><span class="n">position</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">leaves_or_cum_qty</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">            </span><span class="n">s</span><span class="p">.</span><span class="n">live</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">            </span><span class="c1">// fully filled</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">NEW_SENT</span><span class="p">)</span>
+<span class="w">            </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IDLE</span><span class="p">;</span><span class="w">      </span><span class="c1">// a fill proves the NEW was accepted</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_NEW_REPORT</span><span class="p">:</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IDLE</span><span class="p">;</span><span class="w">          </span><span class="c1">// the order is now resting</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_MODIFY_REPORT</span><span class="p">:</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">requested_price</span><span class="p">;</span><span class="w">   </span><span class="c1">// only now does the price change</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IDLE</span><span class="p">;</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_CANCEL_REPORT</span><span class="p">:</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">live</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IDLE</span><span class="p">;</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_REJECT_REPORT</span><span class="p">:</span>
+<span class="w">        </span><span class="o">++</span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">rejected</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">NEW_SENT</span><span class="p">)</span>
+<span class="w">            </span><span class="n">s</span><span class="p">.</span><span class="n">live</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">            </span><span class="c1">// the order never existed</span>
+<span class="w">        </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">CANCEL_SENT</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">live</span><span class="p">)</span>
+<span class="w">            </span><span class="n">halt</span><span class="p">(</span><span class="s">"cancel rejected"</span><span class="p">);</span><span class="w">   </span><span class="c1">// we can't pull our own order</span>
+<span class="w">        </span><span class="c1">// a rejected MODIFY leaves the order live at its old price</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IDLE</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">++</span><span class="n">s</span><span class="p">.</span><span class="n">rejections</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">MAX_REJECTS</span><span class="p">)</span>
+<span class="w">            </span><span class="n">halt</span><span class="p">(</span><span class="s">"too many rejections"</span><span class="p">);</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">decide</span><span class="p">(</span><span class="n">event</span><span class="p">);</span><span class="w">                 </span><span class="c1">// act on the new state right away</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">on_timer</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">now</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_cycles</span><span class="p">();</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">hfb_last_book_cycles</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">stale_cycles</span><span class="p">)</span>
+<span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">book_ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">             </span><span class="c1">// market data stopped: pull the quote</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">pending</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">pending_since</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">ack_cycles</span><span class="p">)</span>
+<span class="w">        </span><span class="n">halt</span><span class="p">(</span><span class="s">"no answer from OE"</span><span class="p">);</span><span class="w"> </span><span class="c1">// we no longer know our order's state</span>
+
+<span class="w">    </span><span class="n">decide</span><span class="p">(</span><span class="n">event</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hfb_timer_arm</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">poll_cycles</span><span class="p">);</span><span class="w">  </span><span class="c1">// the timer is one-shot: re-arm it</span>
+<span class="p">}</span>
+
+<span class="c1">// ---- Entry point ------------------------------------------------------</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Session, account, security ID, segment and identity are filled in by</span>
+<span class="cm">     * the SDK; we only choose the order type and time-in-force. */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">hfb_order_t</span><span class="w"> </span><span class="n">initial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HFB_LIMIT</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">tif</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HFB_DAY</span><span class="w"> </span><span class="p">};</span>
+
+<span class="w">    </span><span class="c1">// Convert the timing parameters from microseconds to cycles, once.</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">poll_cycles</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">hfb_us_to_cycles</span><span class="p">(</span><span class="n">POLL_US</span><span class="p">);</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">ack_cycles</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_us_to_cycles</span><span class="p">(</span><span class="n">ACK_US</span><span class="p">);</span>
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">stale_cycles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_us_to_cycles</span><span class="p">(</span><span class="n">STALE_US</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">tick</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_instrument_tick</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">tick</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">poll_cycles</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">ack_cycles</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">s</span><span class="p">.</span><span class="n">stale_cycles</span><span class="w"> </span><span class="o">||</span>
+<span class="w">        </span><span class="n">hfb_order_init</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">initial</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HFB_ACCEPTED</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">HFB_BAD_RECORD</span><span class="p">;</span><span class="w">     </span><span class="c1">// don't trade with bad values</span>
+
+<span class="w">    </span><span class="n">hfb_on_book</span><span class="p">(</span><span class="n">on_book</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hfb_on_report</span><span class="p">(</span><span class="n">on_report</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hfb_on_timer</span><span class="p">(</span><span class="n">on_timer</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hfb_run</span><span class="p">();</span><span class="w">              </span><span class="c1">// returns only if the strategy exits</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="telemetry.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Telemetry">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Telemetry
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="deploying.html" class="md-footer__link md-footer__link--next" aria-label="Next: Deploying a Strategy">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Deploying a Strategy
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["content.code.copy", "navigation.sections", "navigation.footer", "toc.follow", "search.highlight"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="assets/hfb-highlight.js"></script>
+      
+    
+  </body>
+</html>

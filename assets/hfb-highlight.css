@@ -1,0 +1,31 @@
+/* Code colors taken from the LaTeX version's listings style. */
+.md-typeset .highlight .k,
+.md-typeset .highlight .kd,
+.md-typeset .highlight .kr,
+.md-typeset .highlight .cp {          /* keywords, #include/#define */
+  color: #003399;
+  font-weight: bold;
+}
+.md-typeset .highlight .kt {          /* types: uint32_t, hfb_event_t */
+  color: #006173;
+  font-weight: normal;
+}
+.md-typeset .highlight .hfb-const {   /* SDK constants and macros: HFB_* */
+  color: #731a8c;
+}
+.md-typeset .highlight .nf {          /* functions (definitions and calls) */
+  color: #795e26;
+}
+.md-typeset .highlight .c,
+.md-typeset .highlight .c1,
+.md-typeset .highlight .cm {          /* comments */
+  color: #666666;
+  font-style: italic;
+}
+.md-typeset .highlight .s,
+.md-typeset .highlight .s1,
+.md-typeset .highlight .s2,
+.md-typeset .highlight .sc,
+.md-typeset .highlight .cpf {         /* strings, chars, #include "file" */
+  color: #992626;
+}

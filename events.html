@@ -1,0 +1,1098 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="FIBO">
+      
+      
+        <link rel="canonical" href="https://fibofinanceoptimizer.github.io/hfb-sdk-docs/events.html">
+      
+      
+        <link rel="prev" href="configuration.html">
+      
+      
+        <link rel="next" href="sending-orders.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Events - HFB SDK 0.0.14: Writing and Deploying a Strategy</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.ec1eaa64.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="https://unpkg.com/iframe-worker/shim"></script>
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="assets/hfb-highlight.css">
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#events" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="index.html" title="HFB SDK 0.0.14: Writing and Deploying a Strategy" class="md-header__button md-logo" aria-label="HFB SDK 0.0.14: Writing and Deploying a Strategy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            HFB SDK 0.0.14: Writing and Deploying a Strategy
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Events
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/FiboFinanceOptimizer/hfb-sdk-docs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="HFB SDK 0.0.14: Writing and Deploying a Strategy" class="md-nav__button md-logo" aria-label="HFB SDK 0.0.14: Writing and Deploying a Strategy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    HFB SDK 0.0.14: Writing and Deploying a Strategy
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/FiboFinanceOptimizer/hfb-sdk-docs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="events.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#consuming-the-event-stream" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Consuming the Event Stream
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Consuming the Event Stream">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#callbacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Callbacks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#polling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Polling
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-event-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading Event Data
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reading Event Data">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Book
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Book">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#market-depth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Market Depth
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Report
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#timer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Timer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#microseconds-and-cycles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Microseconds and Cycles
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sending-orders.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sending Orders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="telemetry.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Telemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="examples.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commented Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="deploying.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploying a Strategy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#consuming-the-event-stream" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Consuming the Event Stream
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Consuming the Event Stream">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#callbacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Callbacks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#polling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Polling
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-event-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading Event Data
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reading Event Data">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Book
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Book">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#market-depth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Market Depth
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Report
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#timer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Timer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#microseconds-and-cycles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Microseconds and Cycles
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="events">Events<a class="headerlink" href="#events" title="Permanent link">&para;</a></h1>
+<!-- todo: find proper place / wording for this -->
+<p>The previous section described what the host needs to know before the strategy runs. This section begins to explain how to write the section of source code that describes the actual strategy logic, which will run on the softcore CPU.</p>
+<p>When writing the strategy logic, we'll make heavy use of the event type constants, data structures, and functions defined in the <code>sdk/include/hfb.h</code> header. Include it with <code>#include "hfb.h"</code>.</p>
+<p>An <em>event</em> is the unit of work delivered to a strategy, of which there are three types, identified by constants in <code>hfb.h</code>:</p>
+<ul>
+<li><code>HFB_BOOK</code> (0): an order book update;</li>
+<li><code>HFB_REPORT</code> (1): an Order Entry response;</li>
+<li><code>HFB_TIMER</code> (2): a one-shot timer expiry.</li>
+</ul>
+<p>Events are not delivered from an unbounded stream. Behind the delivery API there is a small, fixed-capacity queue, and its behaviour depends on the event type:</p>
+<ul>
+<li><strong>BOOK</strong> updates are coalesced per instrument: only the most recent pending book of each instrument survives, and a newer book overwrites an older one.</li>
+<li><strong>REPORT</strong> is held in an ordered FIFO. Reports are never coalesced, and they are delivered in the order the Order Entry session produced them.</li>
+<li><strong>TIMER</strong> is one-shot. It is queued like the others and expires once.</li>
+</ul>
+<p>Every event is described by an <code>hfb_event_t</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w">          </span><span class="c1">// one of the constants above;</span>
+<span class="w">             </span><span class="n">id</span><span class="p">;</span><span class="w">            </span><span class="c1">// used by the ownership management logic;</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">timestamp</span><span class="p">;</span><span class="w">     </span><span class="c1">// 64-bit source timestamp (feed time for BOOK);</span>
+<span class="w">    </span><span class="kt">uintptr_t</span><span class="w"> </span><span class="n">snapshot</span><span class="p">;</span><span class="w">     </span><span class="c1">// address of the immutable payload window, or 0 for TIMER;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">bytes</span><span class="p">,</span><span class="w">         </span><span class="c1">// payload length: 32 BOOK, 68 REPORT, 0 TIMER;</span>
+<span class="w">             </span><span class="n">symbol</span><span class="p">,</span><span class="w">        </span><span class="c1">// instrument index the event refers to;</span>
+<span class="w">             </span><span class="n">flags</span><span class="p">;</span><span class="w">         </span><span class="cm">/* raw status word (market status for BOOK,</span>
+<span class="cm">                             * raw report flags for REPORT) */</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">_book_data</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span><span class="w"> </span><span class="cm">/* private: the captured top of book, */</span>
+<span class="w">             </span><span class="n">_book_cached</span><span class="p">;</span><span class="w">  </span><span class="cm">/* read it with hfb_read_top_book() */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="p">;</span>
+</code></pre></div>
+<p>The last two members belong to the SDK. Don't read or change them directly.</p>
+<h2 id="consuming-the-event-stream">Consuming the Event Stream<a class="headerlink" href="#consuming-the-event-stream" title="Permanent link">&para;</a></h2>
+<p>The SDK offers two ways to consume the event stream: <em>callbacks</em> and <em>polling</em>. Both deliver the same <code>hfb_event_t</code>, so the same handler code works with either.</p>
+<h3 id="callbacks">Callbacks<a class="headerlink" href="#callbacks" title="Permanent link">&para;</a></h3>
+<p>In the callback style, <code>main()</code> registers one handler per event type and then hands control to the callback runtime. Event handlers are functions that match the following type:</p>
+<div class="highlight"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">hfb_event_handler_t</span><span class="p">)(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">);</span>
+</code></pre></div>
+<p>Each event type has its own registration function:</p>
+<ul>
+<li><code>hfb_on_book(hfb_event_handler_t)</code> registers the BOOK handler;</li>
+<li><code>hfb_on_report(hfb_event_handler_t)</code> registers the REPORT handler;</li>
+<li><code>hfb_on_timer(hfb_event_handler_t)</code> registers the optional TIMER handler.</li>
+</ul>
+<p><code>hfb_run()</code> then enters the loop of acquiring an event, calling the matching handler, and releasing the event after the handler returns. <code>hfb_run()</code> requires a BOOK handler and a REPORT handler; without them it returns <code>HFB_BAD_RECORD</code> right away. TIMER is optional.</p>
+<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">hfb_on_book</span><span class="p">(</span><span class="n">on_book</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hfb_on_report</span><span class="p">(</span><span class="n">on_report</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hfb_on_timer</span><span class="p">(</span><span class="n">on_timer</span><span class="p">);</span><span class="w"> </span><span class="cm">/* optional */</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">hfb_run</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>It is important to keep in mind that, when using the callback structure, the runtime owns the event. A callback must not call any event ownership management functions nor acquire another event.</p>
+<p>Regarding the contents of the handlers themselves, a handler must do bounded work and return as quickly as possible. Remember: the softcore CPU is single core and single thread, and callbacks are ordinary C calls, not interrupts. While a handler runs, no other event can be delivered.</p>
+<p>To exit, a handler calls <code>hfb_request_exit(code)</code>. This only sets a flag; once the current handler returns, <code>hfb_run()</code> releases the event and returns <code>code</code>. It cannot interrupt a handler that never returns. Returning from <code>main()</code> records the exit code (shown by the host as <code>completed</code>), releases any acquired event and stops the program. A program that has returned can only be started again by reloading it.</p>
+<h3 id="polling">Polling<a class="headerlink" href="#polling" title="Permanent link">&para;</a></h3>
+<p>In the polling style, <code>main()</code> performs event acquisition and release directly. The advantage is control rather than speed; the loop can be shaped freely (e.g. doing other bounded work between events).</p>
+<p>Two functions drive the loop. <code>hfb_poll_event()</code> tries to acquire an event and returns 1 when one is acquired, 0 when there is nothing to acquire, and -1 on misuse (e.g. an event is already held); an empty attempt neither consumes nor reserves future input. <code>hfb_event_done()</code> releases the acquired event and returns 1 on success, or 0 if it is not the event currently held:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="n">event</span><span class="p">;</span>
+<span class="w">      </span><span class="kt">int</span><span class="w"> </span><span class="n">available</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_poll_event</span><span class="p">(</span><span class="o">&amp;</span><span class="n">event</span><span class="p">);</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">available</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">HFB_BAD_RECORD</span><span class="p">;</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">available</span><span class="p">)</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span><span class="w"> </span><span class="cm">/* empty attempt, nothing reserved */</span>
+
+<span class="w">      </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">event</span><span class="p">.</span><span class="n">type</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_BOOK</span><span class="p">:</span><span class="w">   </span><span class="n">on_book</span><span class="p">(</span><span class="o">&amp;</span><span class="n">event</span><span class="p">);</span><span class="w">   </span><span class="k">break</span><span class="p">;</span>
+<span class="w">      </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_REPORT</span><span class="p">:</span><span class="w"> </span><span class="n">on_report</span><span class="p">(</span><span class="o">&amp;</span><span class="n">event</span><span class="p">);</span><span class="w"> </span><span class="k">break</span><span class="p">;</span>
+<span class="w">      </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_TIMER</span><span class="p">:</span><span class="w">  </span><span class="n">on_timer</span><span class="p">(</span><span class="o">&amp;</span><span class="n">event</span><span class="p">);</span><span class="w">  </span><span class="k">break</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}</span>
+
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hfb_event_done</span><span class="p">(</span><span class="o">&amp;</span><span class="n">event</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">HFB_BAD_RECORD</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><em>Example of using the polling method for consuming the event stream.</em></p>
+<p>When using the polling structure, events are owned by <code>main()</code> and therefore must be manually managed. Events must be released exactly once per acquired event, even when the handler decided to do nothing. Until it is released, no other event can be acquired, and incoming reports accumulate in their FIFO.</p>
+<h2 id="reading-event-data">Reading Event Data<a class="headerlink" href="#reading-event-data" title="Permanent link">&para;</a></h2>
+<p>An event arrives as an <code>hfb_event_t</code>, which says <em>what</em> happened (its <code>type</code>), <em>when</em> (its <code>timestamp</code>), and which instrument it refers to (its <code>symbol</code>), but it does not hand you the event data payload itself.</p>
+<p>How that data is read depends on the event type. TIMER events carry no payload, but both BOOK and REPORT events do. Their data is read with the helper functions <code>hfb_read_top_book()</code> and <code>hfb_read_report()</code>. One thing to keep in mind is that an event is an <em>immutable snapshot</em>. Read it once, copy the fields you want to keep, and never keep a pointer into the snapshot after you release the event.</p>
+<h3 id="book">Book<a class="headerlink" href="#book" title="Permanent link">&para;</a></h3>
+<p>A BOOK event's top-of-book data is read with <code>hfb_read_top_book()</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">hfb_read_top_book</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">hfb_top_book_t</span><span class="w"> </span><span class="o">*</span><span class="n">book</span><span class="p">);</span>
+</code></pre></div>
+<p>It returns 1 and fills <code>book</code> only when <code>event</code> is a BOOK event; otherwise 0. The output is <code>hfb_top_book_t</code>, the plain C view of the top of a book:</p>
+<div class="highlight"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">symbol</span><span class="p">,</span><span class="w">            </span><span class="cm">/* instrument index */</span>
+<span class="w">             </span><span class="n">status</span><span class="p">;</span><span class="w">            </span><span class="cm">/* market status of the book */</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">timestamp</span><span class="p">;</span><span class="w">         </span><span class="cm">/* book timestamp */</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">bid</span><span class="p">,</span><span class="w"> </span><span class="n">ask</span><span class="p">;</span><span class="w">          </span><span class="cm">/* best bid and ask prices */</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">bid_qty</span><span class="p">,</span><span class="w"> </span><span class="n">ask_qty</span><span class="p">;</span><span class="w">  </span><span class="cm">/* quantities at those prices */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">hfb_top_book_t</span><span class="p">;</span>
+</code></pre></div>
+<p><code>status</code> is the instrument's market status. <code>HFB_OPEN</code> (17) means the instrument is open for trading; a strategy should not quote on a book in any other state.</p>
+<p>A minimal BOOK handler copies the values it needs into the strategy's state:</p>
+<div class="highlight"><pre><span></span><code><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">on_book</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">hfb_top_book_t</span><span class="w"> </span><span class="n">book</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hfb_read_top_book</span><span class="p">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">book</span><span class="p">))</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">state</span><span class="p">.</span><span class="n">latest_book</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">book</span><span class="p">;</span>
+<span class="w">    </span><span class="o">++</span><span class="n">state</span><span class="p">.</span><span class="n">books</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_symbol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">book</span><span class="p">.</span><span class="n">symbol</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h4 id="market-depth">Market Depth<a class="headerlink" href="#market-depth" title="Permanent link">&para;</a></h4>
+<p>Each book holds four price levels per side, and a strategy may follow up to two books, one per instrument. The full depth of both books is available while any event is held, whatever its type; i.e. during a callback, or between <code>hfb_poll_event()</code> and <code>hfb_event_done()</code>. Both books stay frozen until the event is released.</p>
+<p><code>hfb_book_depth_read()</code> copies all four levels of one book, plus its metadata:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">hfb_book_depth_read</span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="n">slot</span><span class="p">,</span><span class="w"> </span><span class="n">hfb_book_depth_t</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="p">);</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">bid</span><span class="p">,</span><span class="w"> </span><span class="n">ask</span><span class="p">;</span><span class="w">          </span><span class="cm">/* prices at this level */</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">bid_qty</span><span class="p">,</span><span class="w"> </span><span class="n">ask_qty</span><span class="p">;</span><span class="w">  </span><span class="cm">/* quantities at those prices */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">hfb_book_level_t</span><span class="p">;</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">symbol</span><span class="p">,</span><span class="w">            </span><span class="cm">/* instrument index */</span>
+<span class="w">             </span><span class="n">status</span><span class="p">;</span><span class="w">            </span><span class="cm">/* market status, as in hfb_top_book_t */</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">timestamp</span><span class="p">;</span><span class="w">         </span><span class="cm">/* book timestamp */</span>
+<span class="w">    </span><span class="n">hfb_book_level_t</span><span class="w"> </span><span class="n">levels</span><span class="p">[</span><span class="n">HFB_BOOK_LEVELS</span><span class="p">];</span><span class="w">   </span><span class="cm">/* levels[0] is the top */</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">version</span><span class="p">,</span><span class="w">           </span><span class="cm">/* book version */</span>
+<span class="w">             </span><span class="n">bid_valid</span><span class="p">,</span><span class="w">         </span><span class="cm">/* bit i set: bid side of levels[i] is valid */</span>
+<span class="w">             </span><span class="n">ask_valid</span><span class="p">;</span><span class="w">         </span><span class="cm">/* bit i set: ask side of levels[i] is valid */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">hfb_book_depth_t</span><span class="p">;</span>
+</code></pre></div>
+<p><code>slot</code> is the instrument index (0 or 1). The function returns 0 when that book has not been received yet, for instance in the first moments after the strategy starts, when only one of the two books has arrived.</p>
+<p>A book being present does not mean it is usable. Check <code>status</code>, and check the validity bits before using a level (for instance, a thin market may not have four levels on each side).</p>
+<p>When only one level is needed, <code>hfb_book_level_read(slot, level, &amp;out)</code> reads just that level into an <code>hfb_book_level_t</code>, which is cheaper than copying the whole book. It does not check <code>status</code> or the validity bits.</p>
+<p>Depth reads are slower than <code>hfb_read_top_book()</code>, which only copies values already captured with the event; read only the levels the strategy uses.</p>
+<p>The example below reads both books and checks that they can be used before looking at their levels:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hfb_book_depth_t</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hfb_book_depth_read</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">hfb_book_depth_read</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b</span><span class="p">))</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span><span class="w">                     </span><span class="cm">/* one of the books hasn't arrived yet */</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">status</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HFB_OPEN</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">status</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">HFB_OPEN</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">bid_valid</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">ask_valid</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">8</span><span class="p">))</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span><span class="w">                     </span><span class="cm">/* level 0 bid of a, level 3 ask of b */</span>
+
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">best_bid</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">levels</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">bid</span><span class="p">;</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">fourth_ask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">levels</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">ask</span><span class="p">;</span>
+</code></pre></div>
+<p>The two books carry independent timestamps. They are not a picture of both markets taken at the same instant, only the latest state of each book at the time the event was acquired.</p>
+<h3 id="report">Report<a class="headerlink" href="#report" title="Permanent link">&para;</a></h3>
+<p>REPORT payloads are read and decoded with <code>hfb_read_report()</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">hfb_read_report</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">hfb_report_t</span><span class="w"> </span><span class="o">*</span><span class="n">report</span><span class="p">);</span>
+</code></pre></div>
+<p>It returns 1 and fills <code>report</code> only when <code>event</code> is a real REPORT; otherwise 0.</p>
+<p><code>hfb_report_t</code> has eight 64-bit fields copied from the report, and four 32-bit fields decoded from the report's flags word (the same word found in <code>event-&gt;flags</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">timestamp</span><span class="p">,</span><span class="w">         </span><span class="cm">/* server timestamp of the report */</span>
+<span class="w">             </span><span class="n">security_id</span><span class="p">,</span><span class="w">       </span><span class="cm">/* security ID of the order */</span>
+<span class="w">             </span><span class="n">secondary_id</span><span class="p">,</span><span class="w">      </span><span class="cm">/* secondary order identifier */</span>
+<span class="w">             </span><span class="n">order_qty</span><span class="p">,</span><span class="w">         </span><span class="cm">/* original order quantity */</span>
+<span class="w">             </span><span class="n">leaves_or_cum_qty</span><span class="p">,</span><span class="w"> </span><span class="cm">/* leaves or cumulative quantity,</span>
+<span class="cm">                                 * depending on the report kind */</span>
+<span class="w">             </span><span class="n">last_price</span><span class="p">,</span><span class="w">        </span><span class="cm">/* last fill price */</span>
+<span class="w">             </span><span class="n">last_qty</span><span class="p">,</span><span class="w">          </span><span class="cm">/* last fill quantity */</span>
+<span class="w">             </span><span class="n">client_id</span><span class="p">;</span><span class="w">         </span><span class="cm">/* clOrdID you assigned; correlates the</span>
+<span class="cm">                                 * report to your order */</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">opcode</span><span class="p">,</span><span class="w">            </span><span class="cm">/* report kind: new, modify, cancel,</span>
+<span class="cm">                                 * trade, reject, business reject */</span>
+<span class="w">             </span><span class="n">side</span><span class="p">,</span><span class="w">              </span><span class="cm">/* order side */</span>
+<span class="w">             </span><span class="n">status</span><span class="p">,</span><span class="w">            </span><span class="cm">/* exchange status character */</span>
+<span class="w">             </span><span class="n">symbol</span><span class="p">;</span><span class="w">            </span><span class="cm">/* instrument index */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">hfb_report_t</span><span class="p">;</span>
+</code></pre></div>
+<p>The <code>client_id</code> field is the same <code>clOrdID</code> assigned at order time, and it's the key to use when matching this report back to a live order. <code>opcode</code> says what kind of report it is:</p>
+<ul>
+<li><code>HFB_NEW_REPORT</code> (200): a new-order acknowledgement;</li>
+<li><code>HFB_MODIFY_REPORT</code> (201): a modify acknowledgement;</li>
+<li><code>HFB_CANCEL_REPORT</code> (202): a cancel acknowledgement;</li>
+<li><code>HFB_TRADE_REPORT</code> (203): a fill;</li>
+<li><code>HFB_REJECT_REPORT</code> (204): a rejection;</li>
+<li><code>HFB_BUSINESS_REJECT</code> (206): a business-level rejection.</li>
+</ul>
+<p>Note that a rejected NEW order may arrive as <code>HFB_NEW_REPORT</code> with <code>status == '8'</code> rather than as <code>HFB_REJECT_REPORT</code>. A strategy waiting for its order to finish should treat that combination as a rejection.</p>
+<!-- TODO: confirm with the OE hardware owner which report kinds put cumQty
+     (rather than leavesQty) in this field. hfb_report_finishes() in
+     sdk/runtime/api.c reads it as leaves on TRADE reports. -->
+<p><code>leaves_or_cum_qty</code> carries either the leaves quantity or the cumulative quantity, depending on the report kind. The SDK helper <code>hfb_report_finishes(&amp;report, pending_id)</code> treats a TRADE report with <code>leaves_or_cum_qty == 0</code> as a complete fill, i.e. it reads the field as <em>leaves</em> on fills. The helper returns 1 when the report closes the order <code>pending_id</code> (complete fill, cancel or reject) and 0 otherwise.</p>
+<p>A minimal handler decodes the report, keeps the fields it needs for correlation, and branches on the <code>opcode</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">on_report</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">hfb_report_t</span><span class="w"> </span><span class="n">report</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hfb_read_report</span><span class="p">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">report</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">++</span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">abi_errors</span><span class="p">;</span><span class="w">      </span><span class="cm">/* corrupt or misdelivered */</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* The snapshot dies when you return: copy out what you keep. */</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_id_low</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">report</span><span class="p">.</span><span class="n">client_id</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_id_high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)(</span><span class="n">report</span><span class="p">.</span><span class="n">client_id</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">32</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_opcode</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">report</span><span class="p">.</span><span class="n">opcode</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hfb_stats</span><span class="p">.</span><span class="n">last_symbol</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">report</span><span class="p">.</span><span class="n">symbol</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">report</span><span class="p">.</span><span class="n">opcode</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_TRADE_REPORT</span><span class="p">:</span><span class="w">           </span><span class="cm">/* a fill */</span>
+<span class="w">        </span><span class="cm">/* update position / PnL from last_price and last_qty */</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_REJECT_REPORT</span><span class="p">:</span><span class="w">          </span><span class="cm">/* rejected */</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">HFB_BUSINESS_REJECT</span><span class="p">:</span>
+<span class="w">        </span><span class="cm">/* mark the order dead; clear it from open-order state */</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">default</span><span class="o">:</span><span class="w">                         </span><span class="cm">/* new / modify / cancel acks */</span>
+<span class="w">        </span><span class="cm">/* update order state */</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="timer">Timer<a class="headerlink" href="#timer" title="Permanent link">&para;</a></h3>
+<p>A TIMER event carries no payload: <code>bytes</code> and <code>snapshot</code> are both zero. It exists to wake the handler so you can check whether a deadline has passed. Arm it with <code>hfb_timer_arm(delay_cycles)</code>, giving a delay in CPU clock cycles (1 to <code>UINT32_MAX</code>); it returns 1 when the timer was armed and 0 when the delay is zero. Cancel a pending timer with <code>hfb_timer_cancel()</code>. On arrival there is nothing to read except <code>event-&gt;type == HFB_TIMER</code>; then check the clock and decide what to do:</p>
+<div class="highlight"><pre><span></span><code><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">on_timer</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">hfb_event_t</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">event</span><span class="p">;</span><span class="w">                 </span><span class="cm">/* no payload to read */</span>
+
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">now</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_cycles</span><span class="p">();</span><span class="w">        </span><span class="cm">/* local cycle counter */</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">now</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">state</span><span class="p">.</span><span class="n">next_deadline</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="cm">/* do the deferred action, e.g. cancel a stale order */</span>
+<span class="w">        </span><span class="n">state</span><span class="p">.</span><span class="n">next_deadline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">now</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">PERIOD</span><span class="p">;</span>
+<span class="w">        </span><span class="n">hfb_timer_arm</span><span class="p">(</span><span class="n">PERIOD</span><span class="p">);</span><span class="w">   </span><span class="cm">/* one-shot: re-arm for next wakeup */</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>hfb_cycles()</code> returns the 64-bit local cycle counter, and <code>hfb_last_book_cycles()</code> returns the cycle at which the last book update was accepted, for any instrument (useful to detect a stale book). <code>PERIOD</code> is your own interval, in cycles. TIMER is one-shot, so re-arm with <code>hfb_timer_arm()</code> inside the handler if you want it to fire again. There is only one timer; a strategy with several deadlines has to arm it for the nearest one.</p>
+<h4 id="microseconds-and-cycles">Microseconds and Cycles<a class="headerlink" href="#microseconds-and-cycles" title="Permanent link">&para;</a></h4>
+<p>Intervals are easier to think about in microseconds than in cycles. The host tells the runtime the device's actual clock frequency before the strategy starts, and the SDK provides three helpers that use it:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">uint64_t</span><span class="w"> </span><span class="nf">hfb_us_to_cycles</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">microseconds</span><span class="p">);</span>
+<span class="kt">uint64_t</span><span class="w"> </span><span class="nf">hfb_elapsed_us</span><span class="p">(</span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">start_cycles</span><span class="p">,</span><span class="w"> </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">end_cycles</span><span class="p">);</span>
+<span class="kt">int</span><span class="w">      </span><span class="nf">hfb_timer_arm_us</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">microseconds</span><span class="p">);</span>
+</code></pre></div>
+<ul>
+<li><code>hfb_us_to_cycles()</code> converts a duration in microseconds to cycles.</li>
+<li><code>hfb_elapsed_us()</code> returns the time between two <code>hfb_cycles()</code> readings, in whole microseconds (fractions are truncated).</li>
+<li><code>hfb_timer_arm_us()</code> arms the timer with a delay in microseconds. It returns 1 on success, and 0 without touching the timer already armed on failure (delay is zero, the clock is unknown, or the delay does not fit in <code>UINT32_MAX</code> cycles (about 17 seconds at 252 MHz)).</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="k">static</span><span class="w"> </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">period_cycles</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">period_cycles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hfb_us_to_cycles</span><span class="p">(</span><span class="mi">10000</span><span class="p">);</span><span class="w">   </span><span class="cm">/* 10 ms */</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">period_cycles</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">period_cycles</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">UINT32_MAX</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">HFB_BAD_RECORD</span><span class="p">;</span><span class="w">                 </span><span class="cm">/* unknown clock, or too long */</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="configuration.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Configuration Metadata">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Configuration Metadata
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="sending-orders.html" class="md-footer__link md-footer__link--next" aria-label="Next: Sending Orders">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Sending Orders
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["content.code.copy", "navigation.sections", "navigation.footer", "toc.follow", "search.highlight"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="assets/hfb-highlight.js"></script>
+      
+    
+  </body>
+</html>

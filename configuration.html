@@ -1,0 +1,898 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="FIBO">
+      
+      
+        <link rel="canonical" href="https://fibofinanceoptimizer.github.io/hfb-sdk-docs/configuration.html">
+      
+      
+        <link rel="prev" href="index.html">
+      
+      
+        <link rel="next" href="events.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Configuration Metadata - HFB SDK 0.0.14: Writing and Deploying a Strategy</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.ec1eaa64.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="https://unpkg.com/iframe-worker/shim"></script>
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="assets/hfb-highlight.css">
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#configuration-metadata" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="index.html" title="HFB SDK 0.0.14: Writing and Deploying a Strategy" class="md-header__button md-logo" aria-label="HFB SDK 0.0.14: Writing and Deploying a Strategy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            HFB SDK 0.0.14: Writing and Deploying a Strategy
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Configuration Metadata
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/FiboFinanceOptimizer/hfb-sdk-docs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="HFB SDK 0.0.14: Writing and Deploying a Strategy" class="md-nav__button md-logo" aria-label="HFB SDK 0.0.14: Writing and Deploying a Strategy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    HFB SDK 0.0.14: Writing and Deploying a Strategy
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/FiboFinanceOptimizer/hfb-sdk-docs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration Metadata
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="configuration.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration Metadata
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#instruments-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instruments Field
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#channels-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Channels Field
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#order-entry-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Order Entry Field
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#risk-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Risk Field
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#strategy-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Strategy Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="events.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sending-orders.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sending Orders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="telemetry.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Telemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="examples.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commented Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="deploying.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploying a Strategy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#instruments-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instruments Field
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#channels-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Channels Field
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#order-entry-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Order Entry Field
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#risk-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Risk Field
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#strategy-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Strategy Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="configuration-metadata">Configuration Metadata<a class="headerlink" href="#configuration-metadata" title="Permanent link">&para;</a></h1>
+<p>The configuration metadata is the part of the source that tells the SDK tooling and the host process how to set the strategy up before any of its code runs. In the current SDK it is written with the <code>HFB_STRATEGY_CONFIG</code> macro from <code>hfb_host.h</code>. The macro emits a fixed-width descriptor that <code>strategy-build</code> decodes into <code>strategy.cfg</code>, and into the <code>hfb_config</code> block in data memory, which the strategy can read.</p>
+<p>The macro is written like a struct initialization. A typical usage example is shown below. (Note: the values listed are not universal settings; they describe one specific environment, so they should be reviewed before reusing them in another setup).</p>
+<div class="highlight"><pre><span></span><code><span class="n">HFB_STRATEGY_CONFIG</span><span class="p">({</span>
+<span class="w">    </span><span class="p">.</span><span class="n">instruments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">symbol</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s">"WDOV26"</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">role</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">HFB_ROLE_BOOK</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">HFB_ROLE_TRADE</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HFB_CHANNEL_AUTO</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">.</span><span class="n">channels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">         </span><span class="p">.</span><span class="n">id</span><span class="o">=</span><span class="mi">78</span><span class="p">,</span>
+<span class="w">         </span><span class="p">.</span><span class="n">definition</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">group</span><span class="o">=</span><span class="s">"233.252.8.21"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="o">=</span><span class="mi">10078</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">intf</span><span class="o">=</span><span class="n">HFB_HOST_NIC</span><span class="p">(</span><span class="s">"lo"</span><span class="p">)},</span>
+<span class="w">         </span><span class="p">.</span><span class="n">snapshot</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">group</span><span class="o">=</span><span class="s">"233.252.8.19"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="o">=</span><span class="mi">30078</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">intf</span><span class="o">=</span><span class="n">HFB_HOST_NIC</span><span class="p">(</span><span class="s">"lo"</span><span class="p">)},</span>
+<span class="w">         </span><span class="p">.</span><span class="n">incremental</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">group</span><span class="o">=</span><span class="s">"233.252.8.20"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="o">=</span><span class="mi">20078</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">intf</span><span class="o">=</span><span class="n">HFB_FPGA_PORT</span><span class="p">(</span><span class="mi">0</span><span class="p">)}</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">.</span><span class="n">orderentry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="p">.</span><span class="n">address</span><span class="o">=</span><span class="s">"10.245.68.66"</span><span class="p">,</span><span class="w">      </span><span class="p">.</span><span class="n">port</span><span class="o">=</span><span class="mi">8090</span><span class="p">,</span>
+<span class="w">      </span><span class="p">.</span><span class="n">account</span><span class="o">=</span><span class="mi">999</span><span class="p">,</span><span class="w">                 </span><span class="p">.</span><span class="n">session_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="w">      </span><span class="p">.</span><span class="n">session_version</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="w">           </span><span class="p">.</span><span class="n">password</span><span class="o">=</span><span class="s">"12345"</span><span class="p">,</span>
+<span class="w">      </span><span class="p">.</span><span class="n">sender_location</span><span class="o">=</span><span class="s">"DMAHFBIC"</span><span class="p">,</span><span class="w">  </span><span class="p">.</span><span class="n">entering_trader</span><span class="o">=</span><span class="s">"FIBO"</span><span class="p">,</span>
+<span class="w">      </span><span class="p">.</span><span class="n">keepalive_ms</span><span class="o">=</span><span class="mi">60000</span><span class="p">,</span><span class="w">          </span><span class="p">.</span><span class="n">entering_firm</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="w">      </span><span class="p">.</span><span class="n">client_app_name</span><span class="o">=</span><span class="s">"HFB100-OE"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">client_app_version</span><span class="o">=</span><span class="s">"v1.0"</span><span class="p">,</span>
+<span class="w">      </span><span class="p">.</span><span class="n">cancel_on_disconnect_type</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">cod_timeout_window_ms</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">.</span><span class="n">risk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">max_order_quantity</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">min_price</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">max_price</span><span class="o">=</span><span class="mi">61680000</span><span class="p">,</span><span class="w">   </span><span class="p">.</span><span class="n">max_orders</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="p">});</span>
+</code></pre></div>
+<h2 id="instruments-field">Instruments Field<a class="headerlink" href="#instruments-field" title="Permanent link">&para;</a></h2>
+<p>The <code>.instruments</code> array declares which symbols the strategy may observe or trade. The SDK supports at most two instrument entries. The first one, at index 0, must be a book instrument; the second one, if present, is at index 1 and may have any role. Symbols must be unique. Each entry has the form:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="p">.</span><span class="n">symbol</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s">"WDOV26"</span><span class="p">,</span>
+<span class="w">  </span><span class="p">.</span><span class="n">role</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">HFB_ROLE_BOOK</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">HFB_ROLE_TRADE</span><span class="p">,</span>
+<span class="w">  </span><span class="p">.</span><span class="n">channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HFB_CHANNEL_AUTO</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>.role</code> is a bitmask:</p>
+<ul>
+<li><code>HFB_ROLE_BOOK</code>: the instrument can be observed as a book.</li>
+<li><code>HFB_ROLE_TRADE</code>: the instrument can be traded.</li>
+<li><code>HFB_ROLE_BOOK | HFB_ROLE_TRADE</code>: the instrument can be both observed and traded.</li>
+</ul>
+<p>A book-only instrument cannot submit orders. A trade-only instrument can submit orders but does not create a book. With both instruments declared as books, the strategy follows two books, each with four price levels per side (see <a href="events.html#market-depth">Market Depth</a>).</p>
+<p>The roles are the place where trading permissions are declared. The host turns them into the <code>hfb_instrument_permissions</code> table, and the risk guard refuses orders on an instrument without <code>HFB_ROLE_TRADE</code>.</p>
+<p><code>.symbol</code> is the instrument's identifier and is used as a lookup key so the host knows which instrument to bind. The host scans the configured feed channels for <code>InstrumentDefinition</code> messages and matches the <code>symbol</code> field in those messages against the symbol declared here. Once a definition matches, the host fills in the instrument's runtime metadata, such as its security ID, tick, market segment, and financial information. The strategy can then read those values through <code>hfb_symbol_map</code>, <code>hfb_instrument_tick()</code>, and related tables. If the declared symbol is absent from the Definition stream, preparation fails. If the same symbol appears in more than one feed channel, the host rejects it as ambiguous.</p>
+<p><code>.channel</code> is a legacy hint and is normally left as <code>HFB_CHANNEL_AUTO</code>. When it is automatic, the host scans the configured channels and records which channel actually carries each symbol.</p>
+<h2 id="channels-field">Channels Field<a class="headerlink" href="#channels-field" title="Permanent link">&para;</a></h2>
+<p>The <code>.channels</code> array declares the feed channels the strategy may use. The SDK supports up to four channels. Each channel is identified by a numeric ID and can contain up to three feeds:</p>
+<ul>
+<li><code>.definition</code>: instrument definition feed;</li>
+<li><code>.snapshot</code>: snapshot feed;</li>
+<li><code>.incremental</code>: incremental feed.</li>
+</ul>
+<p>Each feed has a multicast <code>.group</code>, a <code>.port</code>, and an interface. A complete channel declaration, with its numeric <code>.id</code>, looks like this:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w"> </span><span class="p">.</span><span class="n">id</span><span class="o">=</span><span class="mi">78</span><span class="p">,</span>
+<span class="w"> </span><span class="p">.</span><span class="n">definition</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">group</span><span class="o">=</span><span class="s">"233.252.8.21"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="o">=</span><span class="mi">10078</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">intf</span><span class="o">=</span><span class="n">HFB_HOST_NIC</span><span class="p">(</span><span class="s">"lo"</span><span class="p">)},</span>
+<span class="w"> </span><span class="p">.</span><span class="n">snapshot</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">group</span><span class="o">=</span><span class="s">"233.252.8.19"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="o">=</span><span class="mi">30078</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">intf</span><span class="o">=</span><span class="n">HFB_HOST_NIC</span><span class="p">(</span><span class="s">"lo"</span><span class="p">)},</span>
+<span class="w"> </span><span class="p">.</span><span class="n">incremental</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{.</span><span class="n">group</span><span class="o">=</span><span class="s">"233.252.8.20"</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">port</span><span class="o">=</span><span class="mi">20078</span><span class="p">,</span><span class="w"> </span><span class="p">.</span><span class="n">intf</span><span class="o">=</span><span class="n">HFB_FPGA_PORT</span><span class="p">(</span><span class="mi">0</span><span class="p">)}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The build validates the channel declarations against the following rules:</p>
+<ul>
+<li>every declared channel must have a <code>.definition</code> feed;</li>
+<li>snapshot and incremental feeds must be declared together;</li>
+<li>at least one channel must have all three feeds; a channel that only serves a trade-only instrument may declare only Definition;</li>
+<li>the incremental feed must use <code>HFB_FPGA_PORT(0)</code> (it is the only feed the FPGA receives directly); definition and snapshot feeds must use <code>HFB_HOST_NIC(...)</code>;</li>
+<li>each <code>.group</code> must be an IPv4 multicast address, and each <code>.port</code> must be in 1–65535;</li>
+<li>the definition and snapshot endpoints of a channel must differ;</li>
+<li>channel IDs must be unique and in the range 0–255.</li>
+</ul>
+<h2 id="order-entry-field">Order Entry Field<a class="headerlink" href="#order-entry-field" title="Permanent link">&para;</a></h2>
+<p>The <code>.orderentry</code> block describes how the strategy's orders leave the FPGA and reach the exchange simulator or OE server. It includes both connection settings and identity fields.</p>
+<p>Main connection fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.address</code></td>
+<td>OE server IPv4 address</td>
+</tr>
+<tr>
+<td><code>.port</code></td>
+<td>OE server TCP port</td>
+</tr>
+<tr>
+<td><code>.account</code></td>
+<td>trading account</td>
+</tr>
+<tr>
+<td><code>.session_id</code></td>
+<td>OE session identifier</td>
+</tr>
+<tr>
+<td><code>.session_version</code></td>
+<td>OE session version</td>
+</tr>
+</tbody>
+</table>
+<p>Identity fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.password</code></td>
+<td>OE authentication password</td>
+</tr>
+<tr>
+<td><code>.sender_location</code></td>
+<td>sender location string</td>
+</tr>
+<tr>
+<td><code>.entering_trader</code></td>
+<td>entering trader string</td>
+</tr>
+<tr>
+<td><code>.entering_firm</code></td>
+<td>entering firm identifier</td>
+</tr>
+</tbody>
+</table>
+<p>Application and keepalive fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.keepalive_ms</code></td>
+<td>keepalive interval, in milliseconds</td>
+</tr>
+<tr>
+<td><code>.client_app_name</code></td>
+<td>client application name</td>
+</tr>
+<tr>
+<td><code>.client_app_version</code></td>
+<td>client application version</td>
+</tr>
+<tr>
+<td><code>.cancel_on_disconnect_type</code></td>
+<td>cancel-on-disconnect behaviour</td>
+</tr>
+<tr>
+<td><code>.cod_timeout_window_ms</code></td>
+<td>cancel-on-disconnect timeout window, in milliseconds</td>
+</tr>
+</tbody>
+</table>
+<p>These fields are used to establish the OE session and to set up the identity that orders will carry. Most of them are host-only and never reach the FPGA's memories.</p>
+<p>String fields have fixed maximum lengths (<code>.sender_location</code> 10 characters, <code>.entering_trader</code> 5, <code>.client_app_name</code> and <code>.client_app_version</code> 30) and must be printable ASCII without spaces or quote/<code>#</code> characters. The build also checks numeric ranges, e.g. <code>.keepalive_ms</code> in 1–3600000 and <code>.cancel_on_disconnect_type</code> in 0–3.</p>
+<h2 id="risk-field">Risk Field<a class="headerlink" href="#risk-field" title="Permanent link">&para;</a></h2>
+<p>The <code>.risk</code> block declares the limits enforced by the hardware risk guard before any order can leave the FPGA.</p>
+<ul>
+<li><code>.max_order_quantity</code>: maximum quantity per order;</li>
+<li><code>.min_price</code>: minimum allowed order price;</li>
+<li><code>.max_price</code>: maximum allowed order price;</li>
+<li><code>.max_orders</code>: order budget, i.e. the maximum number of accepted order commands until the next reset.</li>
+</ul>
+<p>Prices are integer mantissas in the price scale used by the instrument. The build validates that <code>min_price</code> is positive and that <code>min_price</code> is not greater than <code>max_price</code>. The generated package also checks that the product of <code>max_order_quantity</code> and <code>max_price</code> stays within a bounded notional limit.</p>
+<p>Accepted order commands consume the <code>max_orders</code> budget. Only a reset restarts that budget. The hardware guard checks the complete effective order record before submission; the strategy cannot bypass it.</p>
+<p>This block does not declare a position limit. Position limits are the responsibility of the strategy's own logic.</p>
+<h2 id="strategy-parameters">Strategy Parameters<a class="headerlink" href="#strategy-parameters" title="Permanent link">&para;</a></h2>
+<p>The configuration only describes infrastructure: feeds, the Order Entry session and risk limits. Parameters of the strategy itself, such as order sizes, spread thresholds or position limits, are not part of it; define them as constants in the strategy's own code.</p>
+<p>The limits in <code>.risk</code> are upper bounds enforced by the hardware, independent of what the strategy intends to do. The loaded values can be read at run time through <code>hfb_config</code> (<code>max_quantity</code>, <code>min_price</code>, <code>max_price</code> and <code>max_orders</code>).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="index.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Introduction">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Introduction
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="events.html" class="md-footer__link md-footer__link--next" aria-label="Next: Events">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Events
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["content.code.copy", "navigation.sections", "navigation.footer", "toc.follow", "search.highlight"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="assets/hfb-highlight.js"></script>
+      
+    
+  </body>
+</html>

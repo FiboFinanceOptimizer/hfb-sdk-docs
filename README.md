@@ -24,16 +24,29 @@ Open `docs/site/index.html`. The compiled site includes offline search.
 docs/.venv/bin/python scripts/publish.py --publish
 ```
 
-The script builds with `--strict` and then publishes only the compiled HTML to
-`gh-pages`. It does not switch or modify your source branch. Pushes are normal
-fast-forward updates: a concurrent publication is rejected rather than forced.
-GitHub Pages is configured to serve `gh-pages` from `/`; it automatically
-updates after the publish command. A source-only push to `main` does not rebuild
-the site: run the publish command after editing the Markdown.
+The script builds with `--strict`. Without `--publish` it only writes the local
+HTML. With `--publish` it requires a clean `main` checkout and pushes `main`;
+it does not create commits or push any other branch.
 
-No workflow files or extra token are required. Your Git authentication must
-have normal write access to this repository. To automate source builds in
-GitHub Actions later, the publisher credential will need workflow permission.
+## Automatic publication
+
+Push documentation changes to `main` normally:
+
+```bash
+git add docs/pages
+git commit -m "Update strategy guide"
+git push origin main
+```
+
+GitHub Actions installs the pinned dependencies, builds with `--strict`, and
+publishes the generated HTML through GitHub Pages. Pull requests validate the
+site without deploying it. You can also run the documentation workflow manually
+from Actions. Failed builds do not replace the current website.
+
+Pages source: **GitHub Actions**. The old `gh-pages` branch is retained as
+history but is no longer the publishing source. The workflow uses its built-in
+token with Pages permissions; no PAT is stored in the repository. Each build
+also uploads the compiled HTML as the `github-pages` artifact for offline use.
 
 ## Structure
 

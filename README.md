@@ -55,5 +55,4 @@ also uploads the compiled HTML as the `github-pages` artifact for offline use.
 - `docs/requirements.txt`: pinned documentation dependencies.
 - `scripts/publish.py`: local build and optional publication.
 
-The SDK remains distributed separately. Documentation-only changes can be
-published without rebuilding the FPGA or compiling a strategy.
+The SDK remains distributed separately.

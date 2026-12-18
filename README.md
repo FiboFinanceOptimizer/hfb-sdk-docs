@@ -1,6 +1,6 @@
 # HFB SDK Documentation
 
-Public documentation for the HFB SDK 0.0.14 strategy API.
+Public documentation for the HFB SDK 0.0.15: the strategy API and the host application API.
 
 **Read online:** https://fibofinanceoptimizer.github.io/hfb-sdk-docs/
 

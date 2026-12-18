@@ -1,9 +1,8 @@
 # Events
 
-<!-- todo: find proper place / wording for this -->
-The previous section described what the host needs to know before the strategy runs. This section begins to explain how to write the section of source code that describes the actual strategy logic, which will run on the softcore CPU.
+The previous section described the world a strategy runs in. This one explains how the strategy's logic receives the things it reacts to.
 
-When writing the strategy logic, we'll make heavy use of the event type constants, data structures, and functions defined in the `sdk/include/hfb.h` header. Include it with `#include "hfb.h"`.
+When writing the strategy logic, we'll make heavy use of the event type constants, data structures, and functions defined in the `fpga/include/hfb.h` header. Include it with `#include "hfb.h"`.
 
 An *event* is the unit of work delivered to a strategy, of which there are three types, identified by constants in `hfb.h`:
 
@@ -70,13 +69,13 @@ It is important to keep in mind that, when using the callback structure, the run
 
 Regarding the contents of the handlers themselves, a handler must do bounded work and return as quickly as possible. Remember: the softcore CPU is single core and single thread, and callbacks are ordinary C calls, not interrupts. While a handler runs, no other event can be delivered.
 
-To exit, a handler calls `hfb_request_exit(code)`. This only sets a flag; once the current handler returns, `hfb_run()` releases the event and returns `code`. It cannot interrupt a handler that never returns. Returning from `main()` records the exit code (shown by the host as `completed`), releases any acquired event and stops the program. A program that has returned can only be started again by reloading it.
+To exit, a handler calls `hfb_request_exit(code)`. This only sets a flag; once the current handler returns, `hfb_run()` releases the event and returns `code`. It cannot interrupt a handler that never returns. Returning from `main()` releases any acquired event and ends the execution, handing control back to the host (see [Executions](strategy.md#executions)). The next execution starts from the beginning of `main()` again.
 
 ### Polling
 
 In the polling style, `main()` performs event acquisition and release directly. The advantage is control rather than speed; the loop can be shaped freely (e.g. doing other bounded work between events).
 
-Two functions drive the loop. `hfb_poll_event()` tries to acquire an event and returns 1 when one is acquired, 0 when there is nothing to acquire, and -1 on misuse (e.g. an event is already held); an empty attempt neither consumes nor reserves future input. `hfb_event_done()` releases the acquired event and returns 1 on success, or 0 if it is not the event currently held:
+Two functions drive the loop, and both are inlined into the strategy, so the loop costs only a few instructions per event. `hfb_poll_event()` tries to acquire an event and returns 1 when one is acquired, 0 when there is nothing to acquire, and -1 on misuse (e.g. an event is already held); an empty attempt neither consumes nor reserves future input. `hfb_event_done()` releases the acquired event and returns 1 on success, or 0 if it is not the event currently held:
 
 ```c
 int main(void) {
@@ -239,7 +238,7 @@ Note that a rejected NEW order may arrive as `HFB_NEW_REPORT` with `status == '8
 
 <!-- TODO: confirm with the OE hardware owner which report kinds put cumQty
      (rather than leavesQty) in this field. hfb_report_finishes() in
-     sdk/runtime/api.c reads it as leaves on TRADE reports. -->
+     fpga/runtime/api.c reads it as leaves on TRADE reports. -->
 `leaves_or_cum_qty` carries either the leaves quantity or the cumulative quantity, depending on the report kind. The SDK helper `hfb_report_finishes(&report, pending_id)` treats a TRADE report with `leaves_or_cum_qty == 0` as a complete fill, i.e. it reads the field as *leaves* on fills. The helper returns 1 when the report closes the order `pending_id` (complete fill, cancel or reject) and 0 otherwise.
 
 A minimal handler decodes the report, keeps the fields it needs for correlation, and branches on the `opcode`:
@@ -298,7 +297,7 @@ static void on_timer(const hfb_event_t *event)
 
 #### Microseconds and Cycles
 
-Intervals are easier to think about in microseconds than in cycles. The host tells the runtime the device's actual clock frequency before the strategy starts, and the SDK provides three helpers that use it:
+Intervals are easier to think about in microseconds than in cycles. The host tells the runtime the device's actual clock frequency before each execution starts, and the SDK provides three helpers that use it. The clock can change from one release of the hardware to the next, so a strategy should never assume a frequency of its own:
 
 ```c
 uint64_t hfb_us_to_cycles(uint32_t microseconds);
@@ -308,7 +307,7 @@ int      hfb_timer_arm_us(uint32_t microseconds);
 
 - `hfb_us_to_cycles()` converts a duration in microseconds to cycles.
 - `hfb_elapsed_us()` returns the time between two `hfb_cycles()` readings, in whole microseconds (fractions are truncated).
-- `hfb_timer_arm_us()` arms the timer with a delay in microseconds. It returns 1 on success, and 0 without touching the timer already armed on failure (delay is zero, the clock is unknown, or the delay does not fit in `UINT32_MAX` cycles (about 17 seconds at 252 MHz)).
+- `hfb_timer_arm_us()` arms the timer with a delay in microseconds. It returns 1 on success, and 0 without touching the timer already armed on failure (delay is zero, the clock is unknown, or the delay does not fit in `UINT32_MAX` cycles (about 18 seconds at the current clock of 235 MHz)).
 
 ```c
 static uint64_t period_cycles;

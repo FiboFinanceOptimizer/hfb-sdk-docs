@@ -1,0 +1,43 @@
+# What Has to Match
+
+A host application and a strategy are built separately, often by different people, and the strategy is only loaded onto the card when the application starts. This page gathers everything the two have to agree on, and says which of these agreements the SDK checks for you and which it doesn't.
+
+| What | Strategy side | Host side | Checked |
+|---|---|---|---|
+| SDK release | built with `strategy-build` | built with `cpu-build` | yes, when the application loads the strategy |
+| Who configures the session | `HFB_HOST_CONFIGURED()` | `ApplicationConfig` | yes, when the application starts |
+| Instruments and what may be done with them | the numbers 0 and 1 its code uses | order and flags of `FpgaConfiguration::instruments` | **no** |
+| Parameters | `HFB_EXECUTION_PARAMETERS()` | `FpgaConfiguration::parameters` | yes, when the execution is configured |
+| Command budget | `hfb_config.max_orders` | `FpgaConfiguration::command_budget` | only against the limits |
+| How the execution ends | returns from `main()`, or never does | pauses it, or waits for it | **no** |
+
+## SDK Release
+
+Both programs must come from the same SDK release. `strategy-build` writes a file called `sdk.contract` next to the built strategy, and `cpu-build` does the same next to the application. `cpu-run` refuses to run an application built with another release, and the application it runs refuses to load a strategy whose `sdk.contract` belongs to another release. After updating the SDK, rebuild both.
+
+## Session Configuration
+
+The host application only loads strategies that declare `HFB_HOST_CONFIGURED()`. A strategy that declares its own session configuration (see [Legacy: Compiled Configuration](configuration.md)) makes `start()` throw, with a message asking for it to be rebuilt with `HFB_HOST_CONFIGURED()`.
+
+## Instruments
+
+This is the one agreement nothing checks. The strategy's code refers to its instruments as 0 and 1, and assumes something about each: that instrument 0 is the one it quotes, that instrument 1 has no book, and so on. The host decides which symbol goes where, and what the strategy may do with it, through the order and the flags of the execution's instruments (see [Choosing What the Strategy Trades](fpga-control.md#choosing-what-the-strategy-trades)). If the two disagree, the strategy runs anyway, on the wrong instruments or without the permissions it needs.
+
+The protection has to come from the strategy: check, at startup, that each instrument is there and can do what the strategy needs, using `hfb_symbol_map`, `hfb_instrument_permissions` and `hfb_instrument_tick()` (see [Instruments](strategy.md#instruments)), and return from `main()` straight away if it doesn't. A strategy can also check things the host can't know about, like an instrument's tick having the value its logic was written for.
+
+## Parameters
+
+The schema and size of the parameters sent by the host must be exactly those the strategy declares. The application compares them before preparing the execution, and rejects the configuration if they differ, including when one side has parameters and the other doesn't. See [Execution Parameters](execution-parameters.md).
+
+## Command Budget
+
+The strategy sees its budget as `hfb_config.max_orders`. The host only checks the budget against the session's and the worker's limits; it doesn't know how many commands the strategy needs. A strategy that needs a minimum number of commands to work safely, for instance to always be able to cancel or hedge what it opened, should compare it with `hfb_config.max_orders` before opening anything.
+
+## How the Execution Ends
+
+Some strategies finish their job and return from `main()`; others run until they are stopped. The host must be ready for both:
+
+- if the strategy may return, the host sees the state go to `Paused` without having asked;
+- if the strategy never returns, the host must pause it at some point, after a time limit or when it is asked to stop.
+
+The SDK's examples do both: they pause the strategy after a fixed time, or when the user presses Ctrl+C, whichever comes first, and they handle the strategy returning by itself in the same place. In every case, it's the host that decides what to do with the orders and position left behind.

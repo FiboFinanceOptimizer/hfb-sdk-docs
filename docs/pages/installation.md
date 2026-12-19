@@ -59,10 +59,12 @@ export HFB_WORKDIR="$HOME/my_project"
 
 ## Directory Layout
 
+The SDK distribution contains the following directories:
+
 | Path | Contents |
 |---|---|
 | `fpga/include` | headers for strategies: `hfb.h` and `hfb_host.h` |
-| `fpga/examples` | example strategies, one directory each |
+| `fpga/examples` | example device strategies, one directory each |
 | `fpga/hardware` | the *bitstream*, `hfb.xclbin`: the hardware design that is loaded onto the FPGA card |
 | `cpu/include`, `cpu/lib` | the host application API: `hfb.h` and `libhfb.so` |
 | `cpu/examples` | example host applications |

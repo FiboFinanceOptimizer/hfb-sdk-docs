@@ -2,28 +2,18 @@
 
 ## What HFB is
 
-HFB runs trading strategies inside an FPGA. The card receives market data from the exchange, keeps the order books up to date, and sends orders through its own Order Entry (OE) connection, all without going through the operating system. Next to that machinery sits a small CPU, a softcore RV32IM, which runs the strategy's decision logic as close to the wire as possible.
+HFB is an FPGA-powered trading engine designed for the B3 stock exchange. It allows for running trading strategies inside an FPGA, but also exposes many of its FPGA-embedded services to a C++ API, which can be accessed by regular host applications. These services include handling the arrival of market data messages from the exchange, order-book keeping, and order entry management; these are all implemented in hardware, and their operations don't need to go through an operating system. Next to that machinery sits a small CPU, a softcore RV32IM, which enables running a strategy's decision logic as close to the wire as possible.
 
 An HFB system is made of two programs that work together:
 
-- The **strategy**, a freestanding, bare-metal RISC-V program that runs on the softcore CPU inside the FPGA. It has no operating system underneath it, so there are no threads, no `malloc` and no libc. It reacts to market data and to the exchange's answers, and it sends orders.
-- The **host application**, an ordinary C++ program that runs on the machine where the FPGA card is installed. It sets everything up: the network, the market data feeds, the Order Entry session and the risk limits. It then decides when the strategy runs, on which instruments and with which parameters, and it takes control back when the strategy is done.
+- The **device strategy**, a freestanding, bare-metal RISC-V program that runs on the softcore CPU inside the FPGA, with no operating system underneath it. It reacts to market data and to the exchange's answers, and it sends orders.
+- The **host application**, an ordinary C++ program that runs on the machine where the FPGA card is installed. It is responsible for setting up the network, the market data feeds, the Order Entry session and the risk limits. It then decides when the device strategy runs, on which instruments and with which parameters, and it takes control back when the device strategy is done. The host application can also trade by itself, without the FPGA strategy ever running. At a given moment, the two never send orders at the same time; while the strategy is running, the orders belong to it, and the host only takes over after the device strategy has stopped.
 
-The host application can also trade by itself, without the FPGA strategy ever running. The two never send orders at the same time, though: while the strategy is running, the orders belong to it, and the host only takes over after the strategy has stopped.
+## Skeleton of a Device Strategy
 
-## Skeleton of a Strategy
+A device strategy is a bare-metal C program. The strategy itself doesn't say which instruments it trades, which feeds it listens to, how to reach the exchange or what its risk limits are. All of that belongs to the host application, which fills sets everything up before the device strategy starts.
 
-A strategy is a C program. Its source has two parts.
-
-The first is a single line declaring that the strategy takes its configuration from the host:
-
-```c
-HFB_HOST_CONFIGURED();
-```
-
-The strategy itself doesn't say which instruments it trades, which feeds it listens to, how to reach the exchange or what its risk limits are. All of that belongs to the host application, which fills it in before the strategy starts. The line above reserves the space where the host writes it.
-
-The second part is the code that actually runs on the softcore CPU: the event handlers and the state they work with. Every strategy has a `main()` function, which is where execution starts. Strategies are event-driven, and they see three types of events:
+Every strategy has a `main()` function, which is where execution starts. Strategies are event-driven, and they see three types of events:
 
 - `HFB_BOOK`: triggered when an order book updates;
 - `HFB_REPORT`: triggered when an Order Entry response for the current session arrives;
@@ -50,7 +40,7 @@ int main(void)
 
 ## Skeleton of a Host Application
 
-The host application is a C++14 program that includes `<hfb.h>` from the SDK's `cpu/include` directory and links against the SDK's `libhfb.so`. Its shape is always the same:
+A host application is a C++ program that includes `<hfb.h>` from the SDK's `cpu/include` directory and links against the SDK's `libhfb.so`. Its shape will generally look like the following:
 
 ```cpp
 #include <hfb.h>
@@ -70,14 +60,14 @@ int main()
 }
 ```
 
-The host application loads the strategy onto the FPGA when it starts, but the strategy doesn't run straight away. The host first chooses what the strategy will trade and asks for it to be prepared; only then does it start it. Each of these runs of the strategy is called an *execution*. An execution always starts from the beginning of `main()`, and it ends either when `main()` returns or when the host pauses it.
+The host application loads the device strategy onto the FPGA when it starts, but the strategy doesn't run straight away. The host first chooses what the strategy will trade and asks for it to be prepared; only then does it start it. Each of these runs of the strategy is called an *execution*. An execution always starts from the beginning of the device strategy's `main()`, and it ends either when `main()` returns or when the host pauses it.
 
 ## How This Guide Is Organized
 
 - [Getting Started](installation.md) covers installing the SDK and running a complete example against the exchange simulator.
-- [FPGA Strategies](strategy.md) explains how to write the strategy: how it receives events, sends orders and reports what it is doing.
-- [Host Applications](application.md) explains the C++ side: configuring the session, receiving market data and reports on the host, and running the strategy.
-- [Host and FPGA Together](execution-parameters.md) covers what the two programs share: parameters passed from the host to the strategy, and everything else that has to match between them.
+- [FPGA Strategies](strategy.md) explains how to write device strategies. It shows how device strategies receive events, send orders and report what they are doing.
+- [Host Applications](application.md) explains the C++ side. It goes over configuring the session, receiving market data and reports on the host, and running the strategy.
+- [Host and FPGA Together](execution-parameters.md) covers the features that allow for joint host and FPGA logic. It shows how parameters are passed from the host to the strategy, and everything else that has to match between them.
 - [Building and Running](building.md) describes the tools and configuration files.
 - [Examples](examples-catalog.md) walks through complete programs.
 - [Reference](api-reference.md) lists the whole API, the hardware details and what changed since the previous version of the SDK.

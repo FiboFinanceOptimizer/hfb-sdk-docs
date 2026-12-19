@@ -17,13 +17,13 @@ Both programs must come from the same SDK release. `strategy-build` writes a fil
 
 ## Session Configuration
 
-The host application only loads strategies that declare `HFB_HOST_CONFIGURED()`. A strategy that declares its own session configuration (see [Legacy: Compiled Configuration](configuration.md)) makes `start()` throw, with a message asking for it to be rebuilt with `HFB_HOST_CONFIGURED()`.
+The host application only loads strategies that declare `HFB_HOST_CONFIGURED()`. A strategy that declares its own session configuration (see [Legacy: Compiled Configuration](../reference/configuration.md)) makes `start()` throw, with a message asking for it to be rebuilt with `HFB_HOST_CONFIGURED()`.
 
 ## Instruments
 
-This is the one agreement nothing checks. The strategy's code refers to its instruments as 0 and 1, and assumes something about each: that instrument 0 is the one it quotes, that instrument 1 has no book, and so on. The host decides which symbol goes where, and what the strategy may do with it, through the order and the flags of the execution's instruments (see [Choosing What the Strategy Trades](fpga-control.md#choosing-what-the-strategy-trades)). If the two disagree, the strategy runs anyway, on the wrong instruments or without the permissions it needs.
+This is the one agreement nothing checks. The strategy's code refers to its instruments as 0 and 1, and assumes something about each: that instrument 0 is the one it quotes, that instrument 1 has no book, and so on. The host decides which symbol goes where, and what the strategy may do with it, through the order and the flags of the execution's instruments (see [Choosing What the Strategy Trades](../host-applications/fpga-control.md#choosing-what-the-strategy-trades)). If the two disagree, the strategy runs anyway, on the wrong instruments or without the permissions it needs.
 
-The protection has to come from the strategy: check, at startup, that each instrument is there and can do what the strategy needs, using `hfb_symbol_map`, `hfb_instrument_permissions` and `hfb_instrument_tick()` (see [Instruments](strategy.md#instruments)), and return from `main()` straight away if it doesn't. A strategy can also check things the host can't know about, like an instrument's tick having the value its logic was written for.
+The protection has to come from the strategy: check, at startup, that each instrument is there and can do what the strategy needs, using `hfb_symbol_map`, `hfb_instrument_permissions` and `hfb_instrument_tick()` (see [Instruments](../fpga-strategies/strategy.md#instruments)), and return from `main()` straight away if it doesn't. A strategy can also check things the host can't know about, like an instrument's tick having the value its logic was written for.
 
 ## Parameters
 

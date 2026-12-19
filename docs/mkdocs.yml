@@ -43,31 +43,31 @@ markdown_extensions:
 nav:
   - Introduction: index.md
   - Getting Started:
-    - Installation: installation.md
-    - Quickstart: quickstart.md
+    - Installation: getting-started/installation.md
+    - Quickstart: getting-started/quickstart.md
   - FPGA Strategies:
-    - Introduction: strategy.md
-    - Events: events.md
-    - Sending Orders: sending-orders.md
-    - Telemetry: telemetry.md
+    - Introduction: fpga-strategies/strategy.md
+    - Events: fpga-strategies/events.md
+    - Sending Orders: fpga-strategies/sending-orders.md
+    - Telemetry: fpga-strategies/telemetry.md
   - Host Applications:
-    - The Application: application.md
-    - Workers: workers.md
-    - Running a Strategy: fpga-control.md
+    - Introduction: host-applications/intro.md
+    - Workers: host-applications/workers.md
+    - Running a Strategy: host-applications/fpga-control.md
   - Host and FPGA Together:
-    - Execution Parameters: execution-parameters.md
-    - What Has to Match: contract.md
+    - Execution Parameters: host-and-fpga/execution-parameters.md
+    - What Has to Match: host-and-fpga/contract.md
   - Building and Running:
-    - Building: building.md
-    - Running: running.md
-    - Configuration Files: configuration-files.md
+    - Building: building-and-running/building.md
+    - Running: building-and-running/running.md
+    - Configuration Files: building-and-running/configuration-files.md
   - Examples:
-    - Example Catalog: examples-catalog.md
-    - "Commented Example: A Bid-Joining Quoter": examples.md
-    - "Walkthrough: configured_quote": example-configured-quote.md
-    - "Walkthrough: selector and longshort": example-selector.md
+    - Example Catalog: examples/examples-catalog.md
+    - "Commented Example: A Bid-Joining Quoter": examples/examples.md
+    - "Walkthrough: configured_quote": examples/example-configured-quote.md
+    - "Walkthrough: selector and longshort": examples/example-selector.md
   - Reference:
-    - API Reference: api-reference.md
-    - Hardware and Protocols: hardware.md
-    - Migrating from 0.0.14: migration.md
-    - "Legacy: Compiled Configuration": configuration.md
+    - API Reference: reference/api-reference.md
+    - Hardware and Protocols: reference/hardware.md
+    - Migrating from 0.0.14: reference/migration.md
+    - "Legacy: Compiled Configuration": reference/configuration.md

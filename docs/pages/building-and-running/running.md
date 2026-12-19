@@ -8,20 +8,20 @@ Host applications are run through `cpu-run`, followed by the application and its
 cpu-run my_application/build/application 0 my_strategy/build/strategy.cfg
 ```
 
-`cpu-run` checks that the machine matches what the SDK expects (operating system, XRT version and the SDK's files), and that the application was built with this release of the SDK. It then sets up the libraries the application needs and runs it from the working directory: `HFB_WORKDIR` if it is set, or the SDK's own directory otherwise (see [Installation](installation.md#working-directory)). Relative paths given to the application, like the strategy above, are relative to that directory.
+`cpu-run` checks that the machine matches what the SDK expects (operating system, XRT version and the SDK's files), and that the application was built with this release of the SDK. It then sets up the libraries the application needs and runs it from the working directory: `HFB_WORKDIR` if it is set, or the SDK's own directory otherwise (see [Installation](../getting-started/installation.md#working-directory)). Relative paths given to the application, like the strategy above, are relative to that directory.
 
 What arguments the application takes is up to the application. The SDK's examples all take the index of the FPGA card first, then the path to the built strategy's `strategy.cfg`.
 
 !!! note
     Only one program can use the card at a time. Don't run two applications, or an application and the SDK's shell, on the same card.
 
-While it runs, the application writes three log files in its log directory, `logs/` under the working directory unless the session says otherwise (see [Runtime](application.md#runtime)):
+While it runs, the application writes three log files in its log directory, `logs/` under the working directory unless the session says otherwise (see [Runtime](../host-applications/application.md#runtime)):
 
 | File | Contents |
 |---|---|
 | `aat.log` | the host's own events: the session, the market data, and every state the strategy goes through |
 | `orderentry.log` | every message sent to and received from the exchange |
-| `strategy.log` | the strategy's messages, printed with `hfb_printf()` (see [Telemetry](telemetry.md)) |
+| `strategy.log` | the strategy's messages, printed with `hfb_printf()` (see [Telemetry](../fpga-strategies/telemetry.md)) |
 
 ## The Exchange Simulator
 
@@ -31,7 +31,7 @@ The SDK comes with an Order Entry simulator, `simulator/order-entry-sim`, which 
 order-entry-sim market-data.b3.json
 ```
 
-The file has two parts. `server` is the address, port and network interface the simulator listens on; the host application's Order Entry settings must point to it (see [Order Entry](application.md#order-entry)). `channels` lists the same market data channels the application uses, with the address, port and interface of each feed. The simulator listens to their definition feeds to learn which instruments exist; it doesn't publish market data itself, so the market data has to come from elsewhere, for example a replay of recorded traffic.
+The file has two parts. `server` is the address, port and network interface the simulator listens on; the host application's Order Entry settings must point to it (see [Order Entry](../host-applications/application.md#order-entry)). `channels` lists the same market data channels the application uses, with the address, port and interface of each feed. The simulator listens to their definition feeds to learn which instruments exist; it doesn't publish market data itself, so the market data has to come from elsewhere, for example a replay of recorded traffic.
 
 The sessions the simulator accepts, with their passwords, are in `users.json`, which it reads from the directory it runs in. The one that comes with the SDK accepts session 1 with the password `12345`. The simulator's log goes to `hfboesim.log`, in the same directory.
 
@@ -39,13 +39,13 @@ The sessions the simulator accepts, with their passwords, are in `users.json`, w
 
 ## When Something Goes Wrong
 
-Most problems show up in one of three places: an exception from `start()`, a `Rejected` state with a `reason` (see [States](fpga-control.md#states)), or a fault returned by `app.fault()`. The messages are short, and the most common ones are:
+Most problems show up in one of three places: an exception from `start()`, a `Rejected` state with a `reason` (see [States](../host-applications/fpga-control.md#states)), or a fault returned by `app.fault()`. The messages are short, and the most common ones are:
 
 | Message | What it means |
 |---|---|
 | `CPU application belongs to a different SDK; rebuild with bin/cpu-build` | the application was built with another release of the SDK |
 | `Pacote pertence a outro HFB_SDK ou nao possui sdk.contract` | the strategy was built with another release of the SDK; rebuild it |
-| `Recompile firmware with HFB_HOST_CONFIGURED()` | the strategy declares its own configuration; see [Legacy: Compiled Configuration](configuration.md) |
+| `Recompile firmware with HFB_HOST_CONFIGURED()` | the strategy declares its own configuration; see [Legacy: Compiled Configuration](../reference/configuration.md) |
 | `HFB input file missing` | the bitstream or the strategy given to `start()` doesn't exist; remember that relative paths are relative to the working directory |
 | `create a CPU worker before start` | `start()` was called before any worker was created |
 | `Use ApplicationConfig or RuntimeOptions.config, not both` | the session was configured twice; see [Configuration Files](configuration-files.md#reading-a-session-from-a-file) |

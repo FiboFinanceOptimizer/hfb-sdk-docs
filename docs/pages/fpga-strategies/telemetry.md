@@ -71,7 +71,7 @@ A message is at most 256 characters, and it is sent whole or not at all. The cal
 
 Up to 16 messages can wait to be sent. When the strategy prints faster than that, the extra messages are dropped. Don't retry a failed print inside a handler; the global `hfb_printf_failures` counts the failures, so they can be checked later.
 
-Each message becomes one line of `strategy.log`, in the host application's log directory. Unless the application chooses another one (see [The Application](application.md#runtime)), that is `logs/` under the directory the application runs in, its working directory (see [Installation](installation.md#working-directory)):
+Each message becomes one line of `strategy.log`, in the host application's log directory. Unless the application chooses another one (see [The Application](../host-applications/application.md#runtime)), that is `logs/` under the directory the application runs in, its working directory (see [Installation](../getting-started/installation.md#working-directory)):
 
 ```text
 2026/11/24 14:00:00.123456 [INFO] [STRATEGY] "seq=1 cycle=12345 book bid=5000/10 ask=5005/3"
@@ -81,4 +81,4 @@ The time at the start of the line is when the host received the message. `seq` n
 
 A message accepted by `hfb_printf()` is not guaranteed to reach the file: if the host falls behind writing the log, it drops messages and reports how many in its status. Don't print credentials or anything else that should not end up in a log file.
 
-The same directory holds two other logs written by the host: `aat.log`, with the host's own events, including every state the strategy goes through (see [Running a Strategy](fpga-control.md)), and `orderentry.log`, with every message sent to and received from the exchange.
+The same directory holds two other logs written by the host: `aat.log`, with the host's own events, including every state the strategy goes through (see [Running a Strategy](../host-applications/fpga-control.md)), and `orderentry.log`, with every message sent to and received from the exchange.

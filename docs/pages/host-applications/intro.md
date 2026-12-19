@@ -1,15 +1,15 @@
-# The Application
+# Introduction
 
-The host application is an ordinary C++14 program running on the machine with the FPGA card. It includes a single header, `<hfb.h>`, from the SDK's `cpu/include` directory, and links against `libhfb.so` from `cpu/lib`; [Building](building.md) shows how. Everything in the API lives in the `hfb` namespace.
+An HFB host application is an ordinary C++ program which runs on the machine that hosts the FPGA card. It includes the `<hfb.h>` header from the SDK's `cpu/include` directory, and links against `libhfb.so` from `cpu/lib`; [Building](../building-and-running/building.md) shows how. Everything in the API lives in the `hfb` namespace.
 
 !!! note
-    The host and the strategy each have a header called `hfb.h`, but they are different files. The strategy's is in `fpga/include` and is C; the host's is in `cpu/include` and is C++.
+    The host and the device strategy each have a header called `hfb.h`, but they are different files. The device strategy's is in `fpga/include` and is C; the host's is in `cpu/include` and is C++.
 
-At the center of the API is `hfb::Application`. It owns the FPGA card for as long as the program runs, and everything else is created through it. Its life always follows the same steps:
+At the center of the API is `hfb::Application`. It owns the FPGA card for as long as the program runs, and everything else is created through it. Its lifecycle will look something like the following:
 
 1. Construct it. This doesn't touch the card.
 2. Give it the session's configuration with `configure()`.
-3. Create one or more *workers* and register their callbacks (see [Workers](workers.md)).
+3. Create one or more *workers* and register their callbacks (see [Workers](workers.md) below).
 4. Call `start()`, which loads the bitstream and the strategy onto the card and connects to the exchange.
 5. Let the workers do their job, while `main()` waits.
 6. Call `stop()`.
@@ -45,7 +45,7 @@ config.network = hfb::load_network_config(std::string(std::getenv("HFB_SDK_ROOT"
                                           "/config/hfb.cfg");
 ```
 
-The file's format is described in [Configuration Files](configuration-files.md). Its fields can also be set by hand on `config.network`; their names match the file's.
+The file's format is described in [Configuration Files](../building-and-running/configuration-files.md). Its fields can also be set by hand on `config.network`; their names match the file's.
 
 ### Market Data
 
@@ -170,7 +170,7 @@ runtime.strategy = "my_strategy/build/strategy.cfg";        // the built strateg
 app.start(runtime);
 ```
 
-`device_index` is the card's index as XRT numbers it. `strategy` is the `strategy.cfg` file written when the strategy was built (see [Building](building.md)). Every application loads a strategy, even one that never runs it.
+`device_index` is the card's index as XRT numbers it. `strategy` is the `strategy.cfg` file written when the strategy was built (see [Building](../building-and-running/building.md)). Every application loads a strategy, even one that never runs it.
 
 `start()` needs at least one worker to exist, and every callback has to be registered before it is called. It loads the bitstream, sets up the card's network, loads the strategy, starts listening to the market data and connects to the exchange. If any of that fails, it throws. When it returns, the connection and the market data are not ready yet: they become ready in the background, and the workers find out about it as they go.
 

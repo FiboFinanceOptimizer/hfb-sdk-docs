@@ -117,7 +117,7 @@ auto modified  = worker->modify_order(order_id, new_price, new_quantity);
 auto cancelled = worker->cancel_order(order_id);
 ```
 
-The time-in-force values mean the same as for the strategy (see [Time-in-Force](sending-orders.md#time-in-force)). A MODIFY carries the new price and the new total quantity. The price must be a multiple of the instrument's tick.
+The time-in-force values mean the same as for the strategy (see [Time-in-Force](../fpga-strategies/sending-orders.md#time-in-force)). A MODIFY carries the new price and the new total quantity. The price must be a multiple of the instrument's tick.
 
 Each call returns an `hfb::Submission`, which converts to `true` when the command was accepted into the outgoing queue. As with the strategy, that only means it is on its way; whether the exchange accepted it is only known from the reports that follow. Otherwise, `code` says why it wasn't:
 

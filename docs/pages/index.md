@@ -64,10 +64,10 @@ The host application loads the device strategy onto the FPGA when it starts, but
 
 ## How This Guide Is Organized
 
-- [Getting Started](installation.md) covers installing the SDK and running a complete example against the exchange simulator.
-- [FPGA Strategies](strategy.md) explains how to write device strategies. It shows how device strategies receive events, send orders and report what they are doing.
-- [Host Applications](application.md) explains the C++ side. It goes over configuring the session, receiving market data and reports on the host, and running the strategy.
-- [Host and FPGA Together](execution-parameters.md) covers the features that allow for joint host and FPGA logic. It shows how parameters are passed from the host to the strategy, and everything else that has to match between them.
-- [Building and Running](building.md) describes the tools and configuration files.
-- [Examples](examples-catalog.md) walks through complete programs.
-- [Reference](api-reference.md) lists the whole API, the hardware details and what changed since the previous version of the SDK.
+- [Getting Started](getting-started/installation.md) covers installing the SDK and running a complete example against the exchange simulator.
+- [FPGA Strategies](fpga-strategies/strategy.md) explains how to write device strategies. It shows how device strategies receive events, send orders and report what they are doing.
+- [Host Applications](host-applications/application.md) explains the C++ side. It goes over configuring the session, receiving market data and reports on the host, and running the strategy.
+- [Host and FPGA Together](host-and-fpga/execution-parameters.md) covers the features that allow for joint host and FPGA logic. It shows how parameters are passed from the host to the strategy, and everything else that has to match between them.
+- [Building and Running](building-and-running/building.md) describes the tools and configuration files.
+- [Examples](examples/examples-catalog.md) walks through complete programs.
+- [Reference](reference/api-reference.md) lists the whole API, the hardware details and what changed since the previous version of the SDK.

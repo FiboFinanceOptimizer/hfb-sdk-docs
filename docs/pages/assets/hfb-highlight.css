@@ -6,11 +6,11 @@
   color: #003399;
   font-weight: bold;
 }
-.md-typeset .highlight .kt {          /* types: uint32_t, hfb_event_t */
+.md-typeset .highlight .kt {          /* types: uint32_t, hfb_event_t, hfb::BookView */
   color: #006173;
   font-weight: normal;
 }
-.md-typeset .highlight .hfb-const {   /* SDK constants and macros: HFB_* */
+.md-typeset .highlight .hfb-const {   /* SDK constants: HFB_*, hfb::FpgaState::Paused */
   color: #731a8c;
 }
 .md-typeset .highlight .nf {          /* functions (definitions and calls) */

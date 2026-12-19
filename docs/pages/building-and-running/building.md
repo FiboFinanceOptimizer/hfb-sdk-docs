@@ -4,13 +4,13 @@ The two halves of an HFB system are built with two different tools: `strategy-bu
 
 ## Starting a New Strategy
 
-A strategy lives in its own directory, with its entry point in `strategy.c` (see [Writing a Strategy](strategy.md)). To start from one of the SDK's example strategies instead of an empty file, copy it with `create-strategy`:
+A strategy lives in its own directory, with its entry point in `strategy.c` (see [Writing a Strategy](../fpga-strategies/strategy.md)). To start from one of the SDK's example strategies instead of an empty file, copy it with `create-strategy`:
 
 ```bash
 create-strategy my_strategy --template minimal_events
 ```
 
-The destination must not exist yet; nothing is ever overwritten. The available templates are the strategies in `fpga/examples`, described in the [Example Catalog](examples-catalog.md): `minimal_polling` (the default), `minimal_events`, `minimal_nic`, `quote`, `configured_quote`, `longshort_polling`, `longshort_events` and `lh_oe_probe`.
+The destination must not exist yet; nothing is ever overwritten. The available templates are the strategies in `fpga/examples`, described in the [Example Catalog](../examples/examples-catalog.md): `minimal_polling` (the default), `minimal_events`, `minimal_nic`, `quote`, `configured_quote`, `longshort_polling`, `longshort_events` and `lh_oe_probe`.
 
 There is no equivalent for host applications. Copy one of the directories in `cpu/examples` instead.
 
@@ -50,7 +50,7 @@ This compiles every `.c` and `.S` file in the directory for the softcore CPU, wi
 strategy-build my_strategy -D ORDER_QTY=2
 ```
 
-For values that change often, [execution parameters](execution-parameters.md) avoid rebuilding altogether.
+For values that change often, [execution parameters](../host-and-fpga/execution-parameters.md) avoid rebuilding altogether.
 
 A failed build removes the previous `strategy.cfg` from the output directory, so a stale strategy can't be loaded by mistake.
 

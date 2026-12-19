@@ -1,6 +1,6 @@
 # Walkthrough: configured_quote
 
-`configured_quote` is the SDK's example of a host application and a strategy working together, with [execution parameters](execution-parameters.md) passed from one to the other. It is the example run in the [Quickstart](quickstart.md). It comes in three files:
+`configured_quote` is the SDK's example of a host application and a strategy working together, with [execution parameters](../host-and-fpga/execution-parameters.md) passed from one to the other. It is the example run in the [Quickstart](../getting-started/quickstart.md). It comes in three files:
 
 | File | Contents |
 |---|---|
@@ -30,9 +30,9 @@ typedef struct {
 It also has two helpers, written once and used by both programs:
 
 - `quote_params_valid()` checks every field against the example's bounds: a quantity from 1 to 10, an offset of at most 100 ticks, a hold time between 1 ms and 1 s, and so on.
-- `quote_params_encode()` writes the five fields out as little-endian bytes, as described in [In the Host Application](execution-parameters.md#in-the-host-application).
+- `quote_params_encode()` writes the five fields out as little-endian bytes, as described in [In the Host Application](../host-and-fpga/execution-parameters.md#in-the-host-application).
 
-The header is copied into both directories, so that each one is a complete project on its own. In a project of your own, a single shared header is easier to keep in sync (see [Defining the Parameters](execution-parameters.md#defining-the-parameters)).
+The header is copied into both directories, so that each one is a complete project on its own. In a project of your own, a single shared header is easier to keep in sync (see [Defining the Parameters](../host-and-fpga/execution-parameters.md#defining-the-parameters)).
 
 ## The Host Application
 
@@ -78,7 +78,7 @@ The `on_fpga()` callback does three things:
 
 A `Rejected` or `Fault` state throws an exception, which faults the application and ends it; the example never retries on its own.
 
-The clean-up is the pattern described in [Who Is in Control](fpga-control.md#who-is-in-control): the reports callback keeps the set of the strategy's orders that are still open, and once the strategy is paused, the application cancels them and waits until `fpga_status()` shows no open order and no pending command. It then prints the positions, which it leaves as they are, and finishes.
+The clean-up is the pattern described in [Who Is in Control](../host-applications/fpga-control.md#who-is-in-control): the reports callback keeps the set of the strategy's orders that are still open, and once the strategy is paused, the application cancels them and waits until `fpga_status()` shows no open order and no pending command. It then prints the positions, which it leaves as they are, and finishes.
 
 ## The Strategy
 
@@ -137,7 +137,7 @@ const uint32_t rc = hfb_order_send(0, &update,
                                    HFB_ORDER_PRICE | HFB_ORDER_CLIENT_ID | HFB_ORDER_TIMESTAMP);
 ```
 
-Everything else was set in the template at startup, so only the price, the client ID and the timestamp change. That's one of the masks with a shorter path through the hardware (see [Sending an Order](sending-orders.md#sending-an-order)).
+Everything else was set in the template at startup, so only the price, the client ID and the timestamp change. That's one of the masks with a shorter path through the hardware (see [Sending an Order](../fpga-strategies/sending-orders.md#sending-an-order)).
 
 If the order is refused because the output is busy or full, the strategy doesn't loop; it waits for the next book. If the risk guard refuses it, the strategy returns with an error.
 

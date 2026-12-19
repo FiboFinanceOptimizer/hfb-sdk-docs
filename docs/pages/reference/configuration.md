@@ -12,8 +12,8 @@ New strategies should use `HFB_HOST_CONFIGURED()` and a host application. This p
 
 1. Replace the whole `HFB_STRATEGY_CONFIG({...})` block with `HFB_HOST_CONFIGURED();`.
 2. Move its values into the host application's `ApplicationConfig`, following the table below.
-3. Decide in the host application which instrument is the strategy's 0 and which its 1, as `.instruments` used to (see [Running a Strategy](fpga-control.md)).
-4. Make sure the strategy's code doesn't assume anything the host no longer guarantees, such as its position at startup, and that it checks its instruments (see [Writing a Strategy](strategy.md)).
+3. Decide in the host application which instrument is the strategy's 0 and which its 1, as `.instruments` used to (see [Running a Strategy](../host-applications/fpga-control.md)).
+4. Make sure the strategy's code doesn't assume anything the host no longer guarantees, such as its position at startup, and that it checks its instruments (see [Writing a Strategy](../fpga-strategies/strategy.md)).
 
 | `HFB_STRATEGY_CONFIG` | Host application |
 |---|---|
@@ -64,12 +64,12 @@ HFB_STRATEGY_CONFIG({
 
 - **Instruments**: at most two. The first must have `HFB_ROLE_BOOK`; the second may have any role. Symbols must be unique, and are looked up in the definition feeds when the strategy is prepared. `.channel` is normally `HFB_CHANNEL_AUTO`, letting the host find the channel.
 - **Channels**: up to four, with IDs from 0 to 255. Every channel needs a definition feed; snapshot and incremental feeds go together, and at least one channel needs all three. Definition and snapshot feeds arrive on a host interface, `HFB_HOST_NIC(...)`; the incremental feed arrives on the card, `HFB_FPGA_PORT(0)`, or on a host interface. Groups must be IPv4 multicast addresses, and a channel's definition and snapshot endpoints must differ.
-- **Order Entry**: the same fields as in [Order Entry](application.md#order-entry), except `client_app_name` and `client_app_version`, which are limited to 30 characters here.
+- **Order Entry**: the same fields as in [Order Entry](../host-applications/application.md#order-entry), except `client_app_name` and `client_app_version`, which are limited to 30 characters here.
 - **Risk**: `max_order_quantity`, `min_price` and `max_price` limit every order; `max_orders` is the number of order commands accepted until the next reset.
 
 ## The Shell
 
-`bin/aat_shell_exe` is a command shell for the card, which runs from the same working directory as host applications (see [Installation](installation.md#working-directory)). `-d` selects the card. Anything after the options is a command, run as soon as the shell starts; with `-i`, the shell then stays open for more commands. Typically, that first command applies a session file that loads the bitstream and sets up the network, such as `config/session.example.cfg`, whose `[hw]` and `[startup]` sections do both:
+`bin/aat_shell_exe` is a command shell for the card, which runs from the same working directory as host applications (see [Installation](../getting-started/installation.md#working-directory)). `-d` selects the card. Anything after the options is a command, run as soon as the shell starts; with `-i`, the shell then stays open for more commands. Typically, that first command applies a session file that loads the bitstream and sets up the network, such as `config/session.example.cfg`, whose `[hw]` and `[startup]` sections do both:
 
 ```bash
 aat_shell_exe -d 0 -i config apply config/session.example.cfg

@@ -22,7 +22,7 @@ auto request = worker->fpga_configure(execution);
 
 ### Instruments
 
-`instruments` has one or two entries. Their order is what gives them their numbers in the strategy: the first is instrument 0, the second instrument 1 (see [Instruments](strategy.md#instruments)). Each entry has a symbol and what the strategy may do with it:
+`instruments` has one or two entries. Their order is what gives them their numbers in the strategy: the first is instrument 0, the second instrument 1 (see [Instruments](../fpga-strategies/strategy.md#instruments)). Each entry has a symbol and what the strategy may do with it:
 
 - `hfb::FpgaBook`: the strategy follows the instrument's book;
 - `hfb::FpgaTrade`: the strategy may trade it;
@@ -40,13 +40,13 @@ The budget must be positive and no larger than the worker's `max_commands`. The 
 
 ### Risk Limits
 
-The strategy doesn't get limits of its own. Its quantity and price limits are those of the session and of the worker that runs it, together: the smallest maximum quantity and price, the largest minimum price. The strategy sees them in `hfb_config` (see [Instruments](strategy.md#instruments)), and the hardware enforces them on every order.
+The strategy doesn't get limits of its own. Its quantity and price limits are those of the session and of the worker that runs it, together: the smallest maximum quantity and price, the largest minimum price. The strategy sees them in `hfb_config` (see [Instruments](../fpga-strategies/strategy.md#instruments)), and the hardware enforces them on every order.
 
 ### Other Settings
 
 | Field | Default | Meaning |
 |---|---|---|
-| `parameters` | none | values sent to the strategy; see [Execution Parameters](execution-parameters.md) |
+| `parameters` | none | values sent to the strategy; see [Execution Parameters](../host-and-fpga/execution-parameters.md) |
 | `timeout_ms` | 30000 | the longest any step of preparing or pausing may take |
 | `snapshot_source` | `Nic` | where the card's books start from, see below |
 

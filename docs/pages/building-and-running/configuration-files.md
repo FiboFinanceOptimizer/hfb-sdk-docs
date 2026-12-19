@@ -1,6 +1,6 @@
 # Configuration Files
 
-A host application can be configured entirely in code, as described in [The Application](../host-applications/application.md). Some of the configuration, though, belongs to the machine rather than to any one program, and some teams prefer to keep the whole session in a file. The SDK reads both from text files with the same format.
+A host application can be configured entirely in code, as described in [The Application](../host-applications/intro.md). Some of the configuration, though, belongs to the machine rather than to any one program, and some teams prefer to keep the whole session in a file. The SDK reads both from text files with the same format.
 
 ## The Format
 

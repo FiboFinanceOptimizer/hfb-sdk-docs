@@ -2,6 +2,8 @@
 
 A *worker* is where the host application's logic runs. Each worker follows the books of the instruments it subscribes to, receives the reports for its own orders, keeps its own timers, and can send orders of its own and run the strategy on the FPGA. An application has at least one.
 
+In the [skeleton of an application](intro.md#the-shape-of-an-application), everything on this page is set up in step 3, between creating the worker and calling `start()`. The callbacks themselves run later, once the application has started, while `main()` waits.
+
 Workers are created from the application, before it starts:
 
 ```cpp
@@ -12,7 +14,7 @@ options.risk        = {25, 1000, 1, 100000000};    // see Risk Limits below
 auto worker = app.create_cpu_worker(options);
 ```
 
-`create_cpu_worker()` returns a `std::shared_ptr<hfb::CpuWorker>`. The instruments must be among the session's (see [Instruments](application.md#instruments)), and each worker needs a different name.
+`create_cpu_worker()` returns a `std::shared_ptr<hfb::CpuWorker>`. The instruments must be among the session's (see [Instruments](intro.md#instruments)), and each worker needs a different name.
 
 ## Callbacks
 
@@ -67,7 +69,7 @@ worker->on_book([&](const hfb::BookView &book) {
 });
 ```
 
-The latest book of any instrument can also be read at any time with `app.book()` (see [Market Information](application.md#market-information)), which is what a timer callback usually does.
+The latest book of any instrument can also be read at any time with `app.book()` (see [Market Information](intro.md#market-information)), which is what a timer callback usually does.
 
 ## Timers
 

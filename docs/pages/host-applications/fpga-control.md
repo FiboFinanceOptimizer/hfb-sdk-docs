@@ -28,7 +28,7 @@ auto request = worker->fpga_configure(execution);
 - `hfb::FpgaTrade`: the strategy may trade it;
 - both, combined with `|`.
 
-The first entry must have `hfb::FpgaBook`. Every symbol must be one the worker subscribes to and one of the session's instruments; to have `hfb::FpgaTrade`, it must also be tradable in the session. And an instrument with `hfb::FpgaBook` must have its incremental feed arriving on `fpga:0`, since that's the only way the card can keep its book (see [Market Data](application.md#market-data)).
+The first entry must have `hfb::FpgaBook`. Every symbol must be one the worker subscribes to and one of the session's instruments; to have `hfb::FpgaTrade`, it must also be tradable in the session. And an instrument with `hfb::FpgaBook` must have its incremental feed arriving on `fpga:0`, since that's the only way the card can keep its book (see [Market Data](intro.md#market-data)).
 
 Nothing checks that these choices match what the strategy expects. If the strategy is written for a book on instrument 0 and a trade-only instrument 1, the host has to configure it that way. That's why strategies should check their instruments at startup.
 
@@ -140,3 +140,155 @@ worker->on_fpga([&](const hfb::FpgaStatus &status) {
 `fpga_status()` also tells when the clean-up is complete: its `open_orders` and `pending_commands` count the execution's orders that are still open or still waiting for an answer, and `positions` holds the position in each instrument.
 
 Every status and every report from the strategy's orders carries a `generation`, the number that identifies the execution, which is also the upper half of the strategy's client IDs. If a fill for an order of an earlier execution arrives while a new one is running, the application faults, since the new execution was started on the assumption that it was flat.
+
+## Putting It Together
+
+Here is the [skeleton from the Introduction](intro.md#the-shape-of-an-application), extended with everything on this page. It waits for a valid book, runs the strategy on that one instrument, and pauses it after a minute or when Ctrl+C is pressed, unless the strategy returns from `main()` first. Either way, it then cancels whatever the strategy left open and exits. The parts that didn't change, the session and the helper functions, are left out.
+
+```cpp
+#include <hfb.h>
+#include <atomic>
+#include <chrono>
+#include <csignal>
+#include <cstdlib>
+#include <iostream>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <thread>
+
+// stopping, request_stop(), env() and make_session(): as in the skeleton.
+
+int main(int argc, char **argv)
+{
+    if (argc != 3) {
+        std::cerr << "usage: application <device-index> <strategy.cfg>\n";
+        return 2;
+    }
+    try {
+        hfb::Application app;
+        app.configure(make_session());
+
+        hfb::CpuWorkerOptions options;
+        options.name        = "main";
+        options.instruments = {"WDOV26"};
+        options.risk        = {5, 100, 1, 61680000};
+        auto worker = app.create_cpu_worker(options);
+
+        // State shared by the callbacks. They all run on the worker's thread,
+        // one at a time; main() only reads `finished`, hence the atomic.
+        bool requested = false, pause_requested = false, host_control = false;
+        hfb::CpuTime running_since = 0;
+        std::set<hfb::OrderId> open, cancelling;
+        std::atomic<bool> finished{false};
+
+        // Once the strategy is paused, cancel what it left open; finish when
+        // nothing is open or waiting for an answer any more.
+        auto clean_up = [&] {
+            if (!host_control)
+                return;
+            for (auto id : open)
+                if (!cancelling.count(id) && worker->cancel_order(id))
+                    cancelling.insert(id);
+            const auto status = worker->fpga_status();
+            if (!status.open_orders && !status.pending_commands)
+                finished = true;
+        };
+
+        // Decide when to run the strategy, and when to stop it.
+        worker->on_timer([&](const hfb::TimerEvent &) {
+            if (!requested && !stopping) {
+                hfb::BookView book;
+                if (!app.book("WDOV26", book) || !book.valid)
+                    return;                              // not ready yet
+                hfb::FpgaConfiguration execution;
+                execution.instruments    = {{"WDOV26", hfb::FpgaBook | hfb::FpgaTrade}};
+                execution.command_budget = 100;
+                const auto request = worker->fpga_configure(execution);
+                if (request)
+                    requested = true;
+                else if (request.code != hfb::SubmitCode::NotReady &&
+                         request.code != hfb::SubmitCode::Full)
+                    throw std::runtime_error("configuration refused");
+            }
+            const bool too_long = running_since &&
+                hfb::Application::cpu_now() - running_since > 60000000000ULL;  // 60 s
+            if ((stopping || too_long) && running_since && !pause_requested)
+                pause_requested = bool(worker->fpga_pause());
+            if (stopping && !requested)
+                finished = true;                         // never ran; nothing to clean up
+            clean_up();
+        });
+
+        // Follow the strategy through its states.
+        worker->on_fpga([&](const hfb::FpgaStatus &status) {
+            std::cout << "strategy " << hfb::fpga_state_name(status.state)
+                      << ' ' << status.reason << '\n';
+            switch (status.state) {
+            case hfb::FpgaState::Prepared:
+                if (stopping)
+                    pause_requested = bool(worker->fpga_pause());
+                else if (!worker->fpga_start())
+                    throw std::runtime_error("start refused");
+                break;
+            case hfb::FpgaState::Running:
+                running_since = hfb::Application::cpu_now();
+                break;
+            case hfb::FpgaState::Paused:                   // main() returned, or we paused it
+                host_control = pause_requested = true;
+                clean_up();
+                break;
+            case hfb::FpgaState::Rejected:
+            case hfb::FpgaState::Fault:
+                throw std::runtime_error(status.reason);  // faults the application
+            default:
+                break;
+            }
+        });
+
+        // Keep track of the strategy's open orders.
+        worker->on_report([&](const hfb::ExecutionReport &report) {
+            if (report.origin == hfb::Origin::Fpga && !report.terminal &&
+                (report.template_id == 200 || report.template_id == 203))
+                open.insert(report.order_id);
+            if (report.terminal || report.template_id == 202)
+                open.erase(report.order_id);
+            if (report.rejected)
+                cancelling.erase(report.order_id);
+            clean_up();
+        });
+
+        worker->schedule_every(std::chrono::milliseconds(100));
+
+        hfb::RuntimeOptions runtime;
+        runtime.device_index = std::stoul(argv[1]);
+        runtime.xclbin       = env("HFB_SDK_ROOT") + "/fpga/hardware/hfb.xclbin";
+        runtime.strategy     = argv[2];
+        app.start(runtime);
+        std::signal(SIGINT, request_stop);
+        std::signal(SIGTERM, request_stop);
+
+        // Wait until the strategy has run and the host has cleaned up after it.
+        while (!finished && app.fault().empty())
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+        const auto fault = app.fault();
+        const bool clean = app.stop();
+        if (!fault.empty())
+            std::cerr << fault << '\n';
+        return clean && fault.empty() ? 0 : 1;
+    } catch (const std::exception &error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}
+```
+
+Compared with the skeleton:
+
+- the worker no longer prints books; its **timer** now decides when to configure the strategy, and when to pause it;
+- a new **`on_fpga()`** callback starts the strategy once it's `Prepared`, notes when it's `Running`, and takes control once it's `Paused`; a rejection or a fault throws, which faults the whole application;
+- the **reports** callback keeps the set of the strategy's open orders, for the clean-up;
+- **`main()`** no longer waits for Ctrl+C itself, but for `finished`, which the callbacks set once the strategy has run and nothing it left behind is still open. Ctrl+C only asks the strategy to pause.
+
+The position the strategy built is left as it is. Before the strategy could run again, the application would have to close it (see [Requests](#requests)).

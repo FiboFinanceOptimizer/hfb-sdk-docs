@@ -1,6 +1,6 @@
 # Writing a Device Strategy
 
-This section explains how to write a device strategy, the part of an HFB system that runs on the softcore CPU inside the FPGA. The host application that drives it is covered later, in the [Host Applications](../host-applications/application.md) section.
+This section explains how to write a device strategy, the part of an HFB system that runs on the softcore CPU inside the FPGA. The host application that drives it is covered later, in the [Host Applications](../host-applications/intro.md) section.
 
 ## Environment of a Device Strategy
 

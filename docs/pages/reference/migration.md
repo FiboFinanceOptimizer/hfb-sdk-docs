@@ -6,7 +6,7 @@ Version 0.0.15 changes how strategies are run more than how they are written. Co
 
 ### Strategies Are Run by a Host Application
 
-In 0.0.14, a strategy carried its own session configuration and was run with the SDK's shell. In 0.0.15, a C++ host application, built on a new API, owns the session and runs the strategy (see [The Application](../host-applications/application.md) and [Running a Strategy](../host-applications/fpga-control.md)). As a consequence:
+In 0.0.14, a strategy carried its own session configuration and was run with the SDK's shell. In 0.0.15, a C++ host application, built on a new API, owns the session and runs the strategy (see [The Application](../host-applications/intro.md) and [Running a Strategy](../host-applications/fpga-control.md)). As a consequence:
 
 - strategies declare `HFB_HOST_CONFIGURED()` instead of `HFB_STRATEGY_CONFIG`, and every example strategy in the SDK has been converted;
 - the host application refuses strategies that still use `HFB_STRATEGY_CONFIG`, and the shell refuses those that use `HFB_HOST_CONFIGURED()` (see [Legacy: Compiled Configuration](configuration.md));
@@ -49,7 +49,7 @@ A strategy now runs in executions (see [Executions](../fpga-strategies/strategy.
 
 - A new bitstream, with a strategy CPU clock of 235 MHz instead of 252 MHz (see [Hardware and Protocols](hardware.md)). Strategies have to be rebuilt.
 - Order Entry moves to version 8.4.2 of the protocol, and market data to 2.3.1. The `schemaVersion` Order Entry setting is gone: the version is fixed.
-- The Order Entry session can reconnect by itself, in safe conditions (see [Reconnection](../host-applications/application.md#reconnection)).
+- The Order Entry session can reconnect by itself, in safe conditions (see [Reconnection](../host-applications/intro.md#reconnection)).
 - The keepalive interval is now limited to 60000 ms, and the client application's name and version to 32 characters.
 
 ## Moving a 0.0.14 Strategy

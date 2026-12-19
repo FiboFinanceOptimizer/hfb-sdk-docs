@@ -15,7 +15,7 @@ What arguments the application takes is up to the application. The SDK's example
 !!! note
     Only one program can use the card at a time. Don't run two applications, or an application and the SDK's shell, on the same card.
 
-While it runs, the application writes three log files in its log directory, `logs/` under the working directory unless the session says otherwise (see [Runtime](../host-applications/application.md#runtime)):
+While it runs, the application writes three log files in its log directory, `logs/` under the working directory unless the session says otherwise (see [Runtime](../host-applications/intro.md#runtime)):
 
 | File | Contents |
 |---|---|
@@ -31,7 +31,7 @@ The SDK comes with an Order Entry simulator, `simulator/order-entry-sim`, which 
 order-entry-sim market-data.b3.json
 ```
 
-The file has two parts. `server` is the address, port and network interface the simulator listens on; the host application's Order Entry settings must point to it (see [Order Entry](../host-applications/application.md#order-entry)). `channels` lists the same market data channels the application uses, with the address, port and interface of each feed. The simulator listens to their definition feeds to learn which instruments exist; it doesn't publish market data itself, so the market data has to come from elsewhere, for example a replay of recorded traffic.
+The file has two parts. `server` is the address, port and network interface the simulator listens on; the host application's Order Entry settings must point to it (see [Order Entry](../host-applications/intro.md#order-entry)). `channels` lists the same market data channels the application uses, with the address, port and interface of each feed. The simulator listens to their definition feeds to learn which instruments exist; it doesn't publish market data itself, so the market data has to come from elsewhere, for example a replay of recorded traffic.
 
 The sessions the simulator accepts, with their passwords, are in `users.json`, which it reads from the directory it runs in. The one that comes with the SDK accepts session 1 with the password `12345`. The simulator's log goes to `hfboesim.log`, in the same directory.
 

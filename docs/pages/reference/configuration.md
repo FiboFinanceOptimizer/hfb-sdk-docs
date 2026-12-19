@@ -64,7 +64,7 @@ HFB_STRATEGY_CONFIG({
 
 - **Instruments**: at most two. The first must have `HFB_ROLE_BOOK`; the second may have any role. Symbols must be unique, and are looked up in the definition feeds when the strategy is prepared. `.channel` is normally `HFB_CHANNEL_AUTO`, letting the host find the channel.
 - **Channels**: up to four, with IDs from 0 to 255. Every channel needs a definition feed; snapshot and incremental feeds go together, and at least one channel needs all three. Definition and snapshot feeds arrive on a host interface, `HFB_HOST_NIC(...)`; the incremental feed arrives on the card, `HFB_FPGA_PORT(0)`, or on a host interface. Groups must be IPv4 multicast addresses, and a channel's definition and snapshot endpoints must differ.
-- **Order Entry**: the same fields as in [Order Entry](../host-applications/application.md#order-entry), except `client_app_name` and `client_app_version`, which are limited to 30 characters here.
+- **Order Entry**: the same fields as in [Order Entry](../host-applications/intro.md#order-entry), except `client_app_name` and `client_app_version`, which are limited to 30 characters here.
 - **Risk**: `max_order_quantity`, `min_price` and `max_price` limit every order; `max_orders` is the number of order commands accepted until the next reset.
 
 ## The Shell

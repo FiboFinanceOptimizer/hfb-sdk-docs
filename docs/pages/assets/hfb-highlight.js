@@ -58,7 +58,7 @@
   function tag(root) {
     root.querySelectorAll(".highlight code").forEach(function (code) {
       var cpp = code.textContent.indexOf("::") >= 0;
-      code.querySelectorAll("span.n, span.nc").forEach(function (el) {
+      code.querySelectorAll("span.n, span.nc, span.no").forEach(function (el) {
         var name = el.textContent;
         if (cpp && tagHost(el))
           return;

@@ -1,10 +1,10 @@
 # Events
 
-The previous section described the world a strategy runs in. This one explains how the strategy's logic receives the things it reacts to.
+This section explains how a device strategy's logic receives the events it reacts to.
 
 When writing the strategy logic, we'll make heavy use of the event type constants, data structures, and functions defined in the `fpga/include/hfb.h` header. Include it with `#include "hfb.h"`.
 
-An *event* is the unit of work delivered to a strategy, of which there are three types, identified by constants in `hfb.h`:
+An *event* is the unit of work delivered to a device strategy, of which there are three types, identified by constants in `hfb.h`:
 
 - `HFB_BOOK` (0): an order book update;
 - `HFB_REPORT` (1): an Order Entry response;
@@ -14,7 +14,7 @@ Events are not delivered from an unbounded stream. Behind the delivery API there
 
 - **BOOK** updates are coalesced per instrument: only the most recent pending book of each instrument survives, and a newer book overwrites an older one.
 - **REPORT** is held in an ordered FIFO. Reports are never coalesced, and they are delivered in the order the Order Entry session produced them.
-- **TIMER** is one-shot. It is queued like the others and expires once.
+- **TIMER** is a one-shot message delivered upon expiration.
 
 Every event is described by an `hfb_event_t`:
 
@@ -276,7 +276,7 @@ static void on_report(const hfb_event_t *event)
 
 ### Timer
 
-A TIMER event carries no payload: `bytes` and `snapshot` are both zero. It exists to wake the handler so you can check whether a deadline has passed. Arm it with `hfb_timer_arm(delay_cycles)`, giving a delay in CPU clock cycles (1 to `UINT32_MAX`); it returns 1 when the timer was armed and 0 when the delay is zero. Cancel a pending timer with `hfb_timer_cancel()`. On arrival there is nothing to read except `event->type == HFB_TIMER`; then check the clock and decide what to do:
+A TIMER event carries no payload; `bytes` and `snapshot` are both zero. It exists to wake the handler so you can check whether a deadline has passed. Arm it with `hfb_timer_arm(delay_cycles)`, giving a delay in CPU clock cycles (1 to `UINT32_MAX`); it returns 1 when the timer was armed and 0 when the delay is zero. Cancel a pending timer with `hfb_timer_cancel()`. On arrival there is nothing to read except `event->type == HFB_TIMER`; then check the clock and decide what to do:
 
 ```c
 static void on_timer(const hfb_event_t *event)

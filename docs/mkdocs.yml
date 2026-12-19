@@ -46,7 +46,7 @@ nav:
     - Installation: installation.md
     - Quickstart: quickstart.md
   - FPGA Strategies:
-    - Writing a Strategy: strategy.md
+    - Introduction: strategy.md
     - Events: events.md
     - Sending Orders: sending-orders.md
     - Telemetry: telemetry.md

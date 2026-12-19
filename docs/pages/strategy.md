@@ -1,10 +1,10 @@
-# Writing a Strategy
+# Writing a Device Strategy
 
-This section explains how to write the strategy itself, the part of an HFB system that runs on the softcore CPU inside the FPGA. The host application that drives it is covered later, in [Host Applications](application.md).
+This section explains how to write a device strategy, the part of an HFB system that runs on the softcore CPU inside the FPGA. The host application that drives it is covered later, in the [Host Applications](application.md) section.
 
-## The Strategy's World
+## Environment of a Device Strategy
 
-A strategy is compiled for a small RV32IM CPU with no operating system. It has 16 KiB for its code and another 16 KiB for its data, which also holds the stack. There is no heap, no libc and no floating point unit; prices and quantities are integers anyway, so a strategy rarely needs anything else.
+A strategy is compiled for a small RV32IM CPU with no operating system. It has 16 KiB for its code and another 16 KiB for its data, which also holds the stack. There is no heap, no libc and no floating point unit; prices and quantities are dealt as integers.
 
 A strategy lives in its own directory, with its entry point in a file named `strategy.c`. Every `.c` and `.S` file in that directory is compiled into it. The strategy includes two headers from the SDK's `fpga/include` directory:
 
@@ -13,21 +13,21 @@ A strategy lives in its own directory, with its entry point in a file named `str
 
 ## Host Configuration
 
-Exactly one source file of the strategy must contain this line, outside any function:
+Exactly one source file of the strategy must contain the following macro, outside any function:
 
 ```c
 HFB_HOST_CONFIGURED();
 ```
 
-It does two things. It reserves a small block in the strategy's data memory, the global `hfb_config`, which the host fills in before every execution. And it marks the built strategy as one that is configured by the host, which is what the host application expects. A strategy without it doesn't link, and a strategy that declares its own configuration in its source, as older versions of the SDK did, is refused by the host application (see [Legacy: Compiled Configuration](configuration.md)).
+It does two things. 1: It reserves a small block in the strategy's data memory for the global `hfb_config` struct, which the host fills in before every execution; and 2: it marks the built strategy as one that is configured by the host, which is what the host application expects. A strategy without it doesn't link, and a strategy that declares its own configuration in its source, as older versions of the SDK did, is refused by the host application (see [Legacy: Compiled Configuration](configuration.md)).
 
-Nothing about the session itself goes into the strategy's source: no feeds, no addresses, no passwords, no risk limits. Parameters of the strategy's own logic, such as order sizes or spread thresholds, are another matter. They can be constants in the code, or the host can send them at the start of each execution, as described in [Execution Parameters](execution-parameters.md).
+In the current version of the SDK (0.0.15), nothing about the session itself should go into the strategy's source (i.e. feed info, IP addresses, passwords, etc). Parameters of the strategy's own logic, such as order sizes or spread thresholds, are another matter. They can be constants in the code, or the host can send them at the start of each execution, as described in [Execution Parameters](execution-parameters.md).
 
 ## Instruments
 
-A strategy works with at most two instruments, numbered 0 and 1. These numbers are what every function of the API uses to refer to an instrument; the strategy never sees a symbol name.
+A device strategy works with at most two instruments, indexed 0 and 1. These indices are what every function of the API uses to refer to an instrument; the strategy never sees a symbol name.
 
-Which instrument is behind each number is decided by the host application, separately for each execution (see [Running a Strategy](fpga-control.md)). So is what the strategy may do with it:
+Which instrument is behind each index is decided by the host application, separately for each execution (see [Running a Strategy](fpga-control.md)). So is what the strategy may do with it; instruments have two main operations which are supported by on-hardware structures: trading and order-book keeping. If trading is enabled for an instrument, the on-FPGA Order Entry module will be setup to handle its trades; similarly, if order-book keeping is enabled for an instrument, an on-FPGA order book structure will also be setup to handle it. Assigning these roles to instruments is done by the host application, and must comply with the following rules:
 
 - instrument 0 always has an order book, which the strategy can follow, and may also be tradable;
 - instrument 1 is optional. If present, it may have a book, be tradable, or both.
@@ -76,11 +76,11 @@ Nothing carries over from one execution to the next. If the strategy needs to kn
 An execution ends in one of two ways:
 
 - `main()` returns. The strategy is done, and control goes back to the host.
-- The host pauses it. The strategy isn't told; the CPU simply stops wherever it is.
+- The host pauses it. If this happens, the strategy isn't notified in any way; the CPU simply stops wherever it is.
 
 Either way, any orders the strategy left at the exchange stay there. From that point on, they are the host's responsibility. A paused execution is never resumed: the next time the strategy runs, it is a new execution, starting from `main()` again.
 
 !!! note
     Returning from `main()` is how a strategy says it has finished its job. A strategy that runs until the host stops it simply never returns. Both styles are used in the SDK's examples; see [Examples](examples-catalog.md).
 
-The rest of this section describes the strategy's API: how it receives [events](events.md), how it [sends orders](sending-orders.md), and how it [reports what it is doing](telemetry.md).
+The rest of this section describes the API that device strategies have access to: how they receive [events](events.md), how they [send orders](sending-orders.md), and how they [report what they are doing](telemetry.md).

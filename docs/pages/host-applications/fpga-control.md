@@ -143,7 +143,7 @@ Every status and every report from the strategy's orders carries a `generation`,
 
 ## Putting It Together
 
-Here is the [skeleton from the Introduction](intro.md#the-shape-of-an-application), extended with everything on this page. It waits for a valid book, runs the strategy on that one instrument, and pauses it after a minute or when Ctrl+C is pressed, unless the strategy returns from `main()` first. Either way, it then cancels whatever the strategy left open and exits. The parts that didn't change, the session and the helper functions, are left out.
+Here is the [skeleton from the Introduction](intro.md#the-shape-of-a-host-application), extended with everything on this page. It waits for a valid book, runs the strategy on that one instrument, and pauses it after a minute or when Ctrl+C is pressed, unless the strategy returns from `main()` first. Either way, it then cancels whatever the strategy left open and exits. The parts that didn't change, the session and the helper functions, are left out.
 
 ```cpp
 #include <hfb.h>

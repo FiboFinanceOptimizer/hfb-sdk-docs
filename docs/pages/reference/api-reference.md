@@ -73,7 +73,7 @@ This page lists everything in the two APIs, with a pointer to where each item is
 
 | Member | Purpose | See |
 |---|---|---|
-| `configure(config)` | set the session | [The Session](../host-applications/intro.md#the-session) |
+| `configure(config)` | set the session | [The Session](../host-applications/intro.md#application-session) |
 | `create_cpu_worker(options)` | create a worker | [Workers](../host-applications/workers.md) |
 | `add_market_channel(id, channel)` | add a market data channel before starting | [Market Data](../host-applications/intro.md#market-data) |
 | `start(options)`, `stop()`, `fault()` | run the application | [Starting](../host-applications/intro.md#starting), [Waiting and Stopping](../host-applications/intro.md#waiting-and-stopping) |
@@ -94,7 +94,7 @@ This page lists everything in the two APIs, with a pointer to where each item is
 
 | Type | Purpose | See |
 |---|---|---|
-| `ApplicationConfig`, `NetworkConfig`, `MarketChannel`, `FeedEndpoint`, `OrderEntryConfig`, `SessionInstrument`, `CpuRisk`, `RuntimeConfig` | the session | [The Session](../host-applications/intro.md#the-session) |
+| `ApplicationConfig`, `NetworkConfig`, `MarketChannel`, `FeedEndpoint`, `OrderEntryConfig`, `SessionInstrument`, `CpuRisk`, `RuntimeConfig` | the session | [The Session](../host-applications/intro.md#application-session) |
 | `RuntimeOptions` | what to load onto the card | [Starting](../host-applications/intro.md#starting) |
 | `CpuWorkerOptions` | a worker's instruments and limits | [Workers](../host-applications/workers.md) |
 | `BookView`, `Level` | a book | [Books](../host-applications/workers.md#books) |

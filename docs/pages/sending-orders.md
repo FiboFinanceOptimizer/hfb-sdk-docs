@@ -15,7 +15,7 @@ typedef struct {
     uint8_t  bypass,                    /* must be 0 */
              side,                      /* HFB_BID or HFB_ASK */
              type,                      /* HFB_LIMIT */
-             tif,                       /* HFB_DAY, HFB_IOC or HFB_FOK */
+             tif,                       /* time-in-force: HFB_DAY, HFB_IOC or HFB_FOK */
              segment,                   /* market segment (filled by the SDK) */
              opcode,                    /* HFB_NEW, HFB_MODIFY or HFB_CANCEL */
              padding1, padding0;
@@ -32,7 +32,7 @@ typedef struct {
 } hfb_order_t;
 ```
 
-The fields a strategy normally works with are `side`, `opcode`, `price`, `quantity`, `client_id` and `timestamp`. `type` and `tif` are set once, when the template is created.
+The fields a strategy normally works with are `side`, `opcode`, `price`, `quantity`, `client_id` and `timestamp`. `type` and `tif` are tipically set once, when the template is created.
 
 ### Creating the Templates
 

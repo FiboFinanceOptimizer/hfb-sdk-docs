@@ -45,7 +45,7 @@ nav:
   - Getting Started:
     - Installation: getting-started/installation.md
     - Quickstart: getting-started/quickstart.md
-  - FPGA Strategies:
+  - Device (FPGA) Strategies:
     - Introduction: fpga-strategies/strategy.md
     - Events: fpga-strategies/events.md
     - Sending Orders: fpga-strategies/sending-orders.md
@@ -63,7 +63,7 @@ nav:
     - Configuration Files: building-and-running/configuration-files.md
   - Examples:
     - Example Catalog: examples/examples-catalog.md
-    - "Commented Example: A Bid-Joining Quoter": examples/examples.md
+    - "Commented Example: A Bid-Joining Quoter": examples/example-bid-join.md
     - "Walkthrough: configured_quote": examples/example-configured-quote.md
     - "Walkthrough: selector and longshort": examples/example-selector.md
   - Reference:

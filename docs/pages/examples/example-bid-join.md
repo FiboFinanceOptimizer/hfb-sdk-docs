@@ -2,7 +2,7 @@
 
 To tie the previous sections together, this page walks through a small but complete device strategy, and the host application that runs it. It trades one instrument and never has more than one order at the exchange. While it has no position, it keeps a buy order resting at the best bid, moving it whenever the bid moves. When that order fills, it switches sides and rests a sell order for the whole position at the best ask, following the ask the same way. If the book stops being usable (the market isn't open, the spread is too wide, or no updates have arrived for a while), it pulls its order, and if something happens that it doesn't expect, it stops trading altogether.
 
-Along the way it uses most of what the earlier sections covered: BOOK and REPORT handlers, a periodic timer, NEW, MODIFY and CANCEL orders sent through a template, and both kinds of telemetry, `hfb_stats` and `hfb_printf()`. The one thing it leaves out is market depth, since it only ever looks at the top of the book. The whole device strategy fits in a single `strategy.c`, which is reproduced in full further down, followed by the host application that runs it (see [Examples > Commented Example: A Bid-Joining Quoter > Full Source](#full-source) and [Examples > Commented Example: A Bid-Joining Quoter > Running It](#running-it)).
+Along the way it uses most of what the earlier sections covered, including BOOK and REPORT handlers, a periodic timer, NEW, MODIFY and CANCEL orders sent through a template, and both kinds of telemetry, `hfb_stats` and `hfb_printf()`. The one thing it leaves out is market depth, since it only ever looks at the top of the book. The whole device strategy fits in a single `strategy.c`, which is reproduced in full further down, followed by the host application that runs it (see [Examples > Commented Example: A Bid-Joining Quoter > Full Source](#full-source) and [Examples > Commented Example: A Bid-Joining Quoter > Running It](#running-it)).
 
 We'll go through the code in the order that makes it easiest to follow, which isn't the order it has in the file. C needs each function to appear before it's used, so in the actual source the configuration and state come first, followed by `halt()`, `send()`, `decide()`, the three handlers, and finally `main()`.
 
@@ -57,7 +57,7 @@ static struct {
 } s;
 ```
 
-Each execution starts flat, with all of `s` set to zero (see [FPGA Strategies > Introduction > Executions](../fpga-strategies/strategy.md#executions)), so the position counted here is the device strategy's whole position.
+Each execution starts flat, with all fields of state `s` set to zero (see [FPGA Strategies > Introduction > Executions](../fpga-strategies/strategy.md#executions)), so the position counted here is the device strategy's whole position.
 
 Most of the design hinges on `pending`. The device strategy never sends a request while the previous one is still waiting for its report. That makes it a little slower to react, but in exchange every report lines up with exactly one request, and these few fields are all the bookkeeping it needs.
 

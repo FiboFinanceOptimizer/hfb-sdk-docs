@@ -2,9 +2,9 @@
 
 The SDK comes with example device strategies in `fpga/examples` and example host applications in `cpu/examples`. Every host application loads a device strategy when it starts, but only some of them run it, so the examples fall into three groups.
 
-## Host and Strategy Together
+## Host and Device Together
 
-These pairs show the whole cycle: the host prepares the device strategy, starts it, and takes control back when it's done.
+These examples are pairs of device strategy and host applications. They show the whole process of how a host prepares the device strategy, starts it, and takes control back when it's done.
 
 | Host application | Device strategy | What it shows |
 |---|---|---|
@@ -13,7 +13,7 @@ These pairs show the whole cycle: the host prepares the device strategy, starts 
 
 Both are taken apart in walkthroughs: [Examples > Walkthrough: configured_quote](example-configured-quote.md) and [Examples > Walkthrough: selector and longshort](example-selector.md).
 
-## Host Applications That Don't Run the Strategy
+## Host Applications That Don't Run a Device Strategy
 
 These leave the device strategy loaded but never start it. They load `fpga/examples/minimal_polling`, which never sends an order, only because every host application has to load a device strategy.
 
@@ -24,7 +24,7 @@ These leave the device strategy loaded but never start it. They load `fpga/examp
 | `cpu/examples/book_recorder` | records four levels of one instrument's book from the host |
 | `cpu/examples/pair_arbitrage` | a complete trading strategy that runs entirely on the host, trading two instruments with IOC or FOK orders |
 
-## Strategies on Their Own
+## Device Strategies on Their Own
 
 These device strategies need a host application to run them. `selector` works for any device strategy that expects a book on instrument 0 and a trade-only instrument 1, and `configured_quote`'s host application, without the parameters, is a good starting point for one that expects a single instrument.
 

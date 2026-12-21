@@ -28,7 +28,7 @@ auto request = worker->fpga_configure(execution);
 - `hfb::FpgaTrade`: the strategy may trade it;
 - both, combined with `|`.
 
-The first entry must have `hfb::FpgaBook`. Every symbol must be one the worker subscribes to and one of the session's instruments; to have `hfb::FpgaTrade`, it must also be tradable in the session. And an instrument with `hfb::FpgaBook` must have its incremental feed arriving on `fpga:0`, since that's the only way the card can keep its book (see [Market Data](intro.md#market-data)).
+The first entry must have `hfb::FpgaBook`. Every symbol must be one the worker subscribes to and one of the session's instruments; to have `hfb::FpgaTrade`, it must also be tradable in the session. And an instrument with `hfb::FpgaBook` must have its incremental feed arriving on `fpga:0`, since that's the only way the card can keep its book (see [Market Data](setup.md#market-data)).
 
 Nothing checks that these choices match what the strategy expects. If the strategy is written for a book on instrument 0 and a trade-only instrument 1, the host has to configure it that way. That's why strategies should check their instruments at startup.
 

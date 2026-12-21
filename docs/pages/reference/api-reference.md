@@ -65,7 +65,7 @@ This page lists everything in the two APIs, with a pointer to where each item is
 
 | Name | Purpose | See |
 |---|---|---|
-| `hfb::load_network_config(path)` | read the network settings from a file | [Network](../host-applications/intro.md#network) |
+| `hfb::load_network_config(path)` | read the network settings from a file | [Network](../host-applications/setup.md#network) |
 | `hfb::load_config(path)` | read a whole session from a file | [Configuration Files](../building-and-running/configuration-files.md#reading-a-session-from-a-file) |
 | `hfb::fpga_state_name(state)` | a printable name for a strategy state | [States](../host-applications/fpga-control.md#states) |
 
@@ -73,12 +73,12 @@ This page lists everything in the two APIs, with a pointer to where each item is
 
 | Member | Purpose | See |
 |---|---|---|
-| `configure(config)` | set the session | [The Session](../host-applications/intro.md#application-session) |
+| `configure(config)` | set the session | [The Session](../host-applications/setup.md#application-session) |
 | `create_cpu_worker(options)` | create a worker | [Workers](../host-applications/workers.md) |
-| `add_market_channel(id, channel)` | add a market data channel before starting | [Market Data](../host-applications/intro.md#market-data) |
-| `start(options)`, `stop()`, `fault()` | run the application | [Starting](../host-applications/intro.md#starting), [Waiting and Stopping](../host-applications/intro.md#waiting-and-stopping) |
-| `instrument()`, `book()`, `market_ready()` | ask about an instrument | [Market Information](../host-applications/intro.md#market-information) |
-| `cpu_now()` | the host's clock, in nanoseconds | [Market Information](../host-applications/intro.md#market-information) |
+| `add_market_channel(id, channel)` | add a market data channel before starting | [Market Data](../host-applications/setup.md#market-data) |
+| `start(options)`, `stop()`, `fault()` | run the application | [Starting](../host-applications/setup.md#starting), [Waiting and Stopping](../host-applications/setup.md#waiting-and-stopping) |
+| `instrument()`, `book()`, `market_ready()` | ask about an instrument | [Market Information](../host-applications/setup.md#market-information) |
+| `cpu_now()` | the host's clock, in nanoseconds | [Market Information](../host-applications/setup.md#market-information) |
 
 ### `hfb::CpuWorker`
 
@@ -94,8 +94,8 @@ This page lists everything in the two APIs, with a pointer to where each item is
 
 | Type | Purpose | See |
 |---|---|---|
-| `ApplicationConfig`, `NetworkConfig`, `MarketChannel`, `FeedEndpoint`, `OrderEntryConfig`, `SessionInstrument`, `CpuRisk`, `RuntimeConfig` | the session | [The Session](../host-applications/intro.md#application-session) |
-| `RuntimeOptions` | what to load onto the card | [Starting](../host-applications/intro.md#starting) |
+| `ApplicationConfig`, `NetworkConfig`, `MarketChannel`, `FeedEndpoint`, `OrderEntryConfig`, `SessionInstrument`, `CpuRisk`, `RuntimeConfig` | the session | [The Session](../host-applications/setup.md#application-session) |
+| `RuntimeOptions` | what to load onto the card | [Starting](../host-applications/setup.md#starting) |
 | `CpuWorkerOptions` | a worker's instruments and limits | [Workers](../host-applications/workers.md) |
 | `BookView`, `Level` | a book | [Books](../host-applications/workers.md#books) |
 | `TimerEvent` | an expired timer | [Timers](../host-applications/workers.md#timers) |
@@ -103,4 +103,4 @@ This page lists everything in the two APIs, with a pointer to where each item is
 | `ExecutionReport`, `Origin` | reports | [Reports](../host-applications/workers.md#reports) |
 | `FpgaConfiguration`, `FpgaInstrument`, `ExecutionParameters`, `FpgaSnapshotSource` | an execution | [Running a Strategy](../host-applications/fpga-control.md) |
 | `FpgaRequest`, `FpgaStatus`, `FpgaState` | following an execution | [States](../host-applications/fpga-control.md#states) |
-| `Instrument` | what the definition feed said about an instrument | [Market Information](../host-applications/intro.md#market-information) |
+| `Instrument` | what the definition feed said about an instrument | [Market Information](../host-applications/setup.md#market-information) |

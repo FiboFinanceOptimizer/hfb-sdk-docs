@@ -71,7 +71,7 @@ A message is at most 256 characters, and it is sent whole or not at all. The cal
 
 Up to 16 messages can wait to be sent. When the strategy prints faster than that, the extra messages are dropped. Don't retry a failed print inside a handler; the global `hfb_printf_failures` counts the failures, so they can be checked later.
 
-Each message becomes one line of `strategy.log`, in the host application's log directory. Unless the application chooses another one (see [The Application](../host-applications/intro.md#runtime)), that is `logs/` under the directory the application runs in, its working directory (see [Installation](../getting-started/installation.md#working-directory)):
+Each message becomes one line of `strategy.log`, in the host application's log directory. Unless the application chooses another one (see [The Application](../host-applications/setup.md#runtime)), that is `logs/` under the directory the application runs in, its working directory (see [Installation](../getting-started/installation.md#working-directory)):
 
 ```text
 2026/11/24 14:00:00.123456 [INFO] [STRATEGY] "seq=1 cycle=12345 book bid=5000/10 ask=5005/3"

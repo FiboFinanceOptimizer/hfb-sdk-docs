@@ -49,7 +49,7 @@ A strategy now runs in executions (see [Executions](../fpga-strategies/strategy.
 
 - A new bitstream, with a strategy CPU clock of 235 MHz instead of 252 MHz (see [Hardware and Protocols](hardware.md)). Strategies have to be rebuilt.
 - Order Entry moves to version 8.4.2 of the protocol, and market data to 2.3.1. The `schemaVersion` Order Entry setting is gone: the version is fixed.
-- The Order Entry session can reconnect by itself, in safe conditions (see [Reconnection](../host-applications/intro.md#reconnection)).
+- The Order Entry session can reconnect by itself, in safe conditions (see [Reconnection](../host-applications/setup.md#reconnection)).
 - The keepalive interval is now limited to 60000 ms, and the client application's name and version to 32 characters.
 
 ## Moving a 0.0.14 Strategy

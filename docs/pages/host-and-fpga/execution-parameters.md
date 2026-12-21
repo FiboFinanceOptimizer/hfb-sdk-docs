@@ -1,12 +1,19 @@
 # Execution Parameters
 
-A device strategy's own parameters, such as order sizes, thresholds or how long to wait for something, can be constants in its source. Changing one then means rebuilding the device strategy. *Execution parameters* are the alternative: the host application sends them at the start of every execution, so they can change from one execution to the next without rebuilding anything.
+A device strategy's own parameters, such as order sizes, thresholds or how long to wait for something, can be constants in its source. Changing one then means rebuilding the device strategy. *Execution parameters* are the alternative; through them, the host application can send parameters to a device strategy at the start of every execution, which allows for these parameters to change from one execution to the next without rebuilding anything.
 
 They are a small block of bytes, at most 128, whose meaning is entirely up to you. The SDK only carries them from the host to the device strategy, and makes sure both sides agree on what they are.
 
 ## Defining the Parameters
 
 Both programs need the same definition of the parameters, so it's best kept in one header that both include. It has to be valid C, for the device strategy, and valid C++, for the host:
+
+```text
+my_strategy/
+├── shared/quote_params.h
+├── fpga/strategy.c      #include "../shared/quote_params.h"
+└── cpu/main.cpp         #include "../shared/quote_params.h"
+```
 
 ```c
 #ifndef QUOTE_PARAMS_H
@@ -36,16 +43,7 @@ Two things identify a set of parameters: a *schema*, which is any positive 32-bi
 
 The parameters cross from a 64-bit x86 machine to a 32-bit RISC-V CPU, so their layout must be the same on both. Stick to fixed-width integers (`uint32_t`, `int64_t` and so on), with no pointers, `size_t`, `bool`, floating point or strings. The size check above catches the common mistake of a compiler adding padding on one side but not the other.
 
-Nothing forces the definition to live in one file, but copying it into each project means keeping the copies in sync by hand. A quoted `#include` is resolved relative to the file that contains it, so both projects can include the same header from a directory next to them:
-
-```text
-my_strategy/
-├── shared/quote_params.h
-├── fpga/strategy.c      #include "../shared/quote_params.h"
-└── cpu/main.cpp         #include "../shared/quote_params.h"
-```
-
-## In the Strategy
+## Device Strategy Side
 
 The device strategy declares which parameters it expects with `HFB_EXECUTION_PARAMETERS()`, from `hfb.h`, once, outside any function:
 
@@ -66,7 +64,7 @@ The parameters are read with `hfb_execution_read()`, which copies them into a va
 int hfb_execution_read(void *out, uint32_t bytes, uint32_t schema);
 ```
 
-It returns 1 when it copied the parameters, and 0 when there are none, or when their schema or size isn't what the device strategy asked for. Read them once, at the start of `main()`, and keep them in a global; they don't change while the execution runs. Then check that the values make sense before using them, even though the host is expected to have checked them already:
+It returns 1 when it copied the parameters, and 0 when there are none, or when their schema or size isn't what the device strategy asked for. Read them once, at the start of `main()`, and keep them in a global variable. Then check that the values make sense before using them, even though the host is expected to have checked them already:
 
 ```c
 static quote_params_t parameters;
@@ -82,7 +80,7 @@ int main(void)
 
 `hfb_execution_generation()` returns the number of the current execution, the same one that makes up the upper half of the device strategy's client IDs (see [FPGA Strategies > Sending Orders > Sending an Order](../fpga-strategies/sending-orders.md#sending-an-order)). Printing it along with the parameters, once at startup, makes the device strategy's log easy to match with what the host sent.
 
-## In the Host Application
+## Host Application Side
 
 The host fills in the `parameters` member of the execution's configuration (see [Host Applications > Running a Device Strategy](../host-applications/fpga-control.md)): the schema, and the bytes themselves.
 
@@ -113,16 +111,10 @@ static void encode(const quote_params_t &p, uint8_t *out)
 }
 ```
 
-## When They Don't Match
+## Mismatch Checks
 
 Before it prepares an execution, the host compares the schema and the size it was given with the ones the device strategy declared. A device strategy that declares no parameters counts as schema 0 and size 0, and so does a configuration without any. If the two don't match exactly, the configuration is rejected, and the status's `reason` says why. In particular:
 
 - a device strategy that declares parameters can't be run without them;
 - parameters can't be sent to a device strategy that doesn't declare any;
 - a host application and a device strategy built with different versions of the parameters, and so different schemas, can't run together.
-
-## What Parameters Can't Do
-
-Parameters only reach the device strategy's own logic. They don't change the risk limits, which come from the session and the worker (see [Host Applications > Running a Device Strategy > Risk Limits](../host-applications/fpga-control.md#risk-limits)), and the hardware enforces those whatever the parameters say. Making a device strategy accept larger orders takes larger limits on the host side, not larger parameters.
-
-Changing which parameters exist, or what they mean, takes a new schema and rebuilding both programs.

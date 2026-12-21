@@ -1,6 +1,6 @@
 # Configuration Files
 
-A host application can be configured entirely in code, as described in [The Application](../host-applications/intro.md). Some of the configuration, though, belongs to the machine rather than to any one program, and some teams prefer to keep the whole session in a file. The SDK reads both from text files with the same format.
+A host application can be configured entirely in code, as described in [Host Applications > Introduction](../host-applications/intro.md). Some of the configuration, though, belongs to the machine rather than to any one program, and some teams prefer to keep the whole session in a file. The SDK reads both from text files with the same format.
 
 ## The Format
 
@@ -73,7 +73,7 @@ The whole session can also be written as a file, with a `profile infrastructure`
 To keep the password out of the file, `config set credentials_env NAME` reads it from the environment variable `NAME` instead, when the file is read. A file may use one or the other, not both.
 
 !!! note
-    In the file, `book` and `book|trade` are permissions, not choices for the device strategy. Which instruments the device strategy follows or trades is always chosen when it is run (see [Running a Strategy](../host-applications/fpga-control.md)).
+    In the file, `book` and `book|trade` are permissions, not choices for the device strategy. Which instruments the device strategy follows or trades is always chosen when it is run (see [Host Applications > Running a Device Strategy](../host-applications/fpga-control.md)).
 
 ### Reading a Session from a File
 

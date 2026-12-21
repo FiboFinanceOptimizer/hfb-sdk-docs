@@ -4,13 +4,13 @@ The two halves of an HFB system are built with two different tools: `strategy-bu
 
 ## Starting a New Strategy
 
-A device strategy lives in its own directory, with its entry point in `strategy.c` (see [Writing a Strategy](../fpga-strategies/strategy.md)). To start from one of the SDK's example device strategies instead of an empty file, copy it with `create-strategy`:
+A device strategy lives in its own directory, with its entry point in `strategy.c` (see [FPGA Strategies > Introduction](../fpga-strategies/strategy.md)). To start from one of the SDK's example device strategies instead of an empty file, copy it with `create-strategy`:
 
 ```bash
 create-strategy my_strategy --template minimal_events
 ```
 
-The destination must not exist yet; nothing is ever overwritten. The available templates are the device strategies in `fpga/examples`, described in the [Example Catalog](../examples/examples-catalog.md): `minimal_polling` (the default), `minimal_events`, `minimal_nic`, `quote`, `configured_quote`, `longshort_polling`, `longshort_events` and `lh_oe_probe`.
+The destination must not exist yet; nothing is ever overwritten. The available templates are the device strategies in `fpga/examples`, described in [Examples > Example Catalog](../examples/examples-catalog.md): `minimal_polling` (the default), `minimal_events`, `minimal_nic`, `quote`, `configured_quote`, `longshort_polling`, `longshort_events` and `lh_oe_probe`.
 
 There is no equivalent for host applications. Copy one of the directories in `cpu/examples` instead.
 
@@ -50,7 +50,7 @@ This compiles every `.c` and `.S` file in the directory for the softcore CPU, wi
 strategy-build my_strategy -D ORDER_QTY=2
 ```
 
-For values that change often, [execution parameters](../host-and-fpga/execution-parameters.md) avoid rebuilding altogether.
+For values that change often, execution parameters avoid rebuilding altogether (see [Host and FPGA Together > Execution Parameters](../host-and-fpga/execution-parameters.md)).
 
 A failed build removes the previous `strategy.cfg` from the output directory, so a stale device strategy can't be loaded by mistake.
 
@@ -65,7 +65,7 @@ A failed build removes the previous `strategy.cfg` from the output directory, so
 | `strategy.elf`, `strategy.map`, `strategy.dis` | the linked program, its memory map and its disassembly, for debugging |
 | `build.json`, `manifest.json` | details about the build |
 
-`strategy.cfg` is written in the same command language as the SDK's other configuration files (see [Configuration Files](configuration-files.md)). For a device strategy configured by the host, it has nothing but the files above:
+`strategy.cfg` is written in the same command language as the SDK's other configuration files (see [Building and Running > Configuration Files](configuration-files.md)). For a device strategy configured by the host, it has nothing but the files above:
 
 ```text
 config set version 1
@@ -94,4 +94,4 @@ CPU application: /home/user/hfb/my_application/build/application
 
 This compiles every `.cpp` file in the directory with the machine's `g++` (`--cxx` selects another compiler), as C++14, with warnings treated as errors, and links it against `libhfb.so`. The result is `build/application`, along with its `sdk.contract`. Linking needs XRT installed, since `libhfb.so` depends on it.
 
-The host application is only built, not run. To run it, see [Running](running.md).
+The host application is only built, not run. To run it, see [Building and Running > Running](running.md).

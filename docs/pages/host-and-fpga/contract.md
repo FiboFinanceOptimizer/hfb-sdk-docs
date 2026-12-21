@@ -17,17 +17,17 @@ Both programs must come from the same SDK release. `strategy-build` writes a fil
 
 ## Session Configuration
 
-The host application only loads device strategies that declare `HFB_HOST_CONFIGURED()`. A device strategy that declares its own session configuration (see [Legacy: Compiled Configuration](../reference/configuration.md)) makes `start()` throw, with a message asking for it to be rebuilt with `HFB_HOST_CONFIGURED()`.
+The host application only loads device strategies that declare `HFB_HOST_CONFIGURED()`. A device strategy that declares its own session configuration (see [Reference > Legacy: Compiled Configuration](../reference/configuration.md)) makes `start()` throw, with a message asking for it to be rebuilt with `HFB_HOST_CONFIGURED()`.
 
 ## Instruments
 
-This is the one agreement nothing checks. The device strategy's code refers to its instruments as 0 and 1, and assumes something about each: that instrument 0 is the one it quotes, that instrument 1 has no book, and so on. The host decides which symbol goes where, and what the device strategy may do with it, through the order and the flags of the execution's instruments (see [Choosing What the Strategy Trades](../host-applications/fpga-control.md#choosing-what-the-strategy-trades)). If the two disagree, the device strategy runs anyway, on the wrong instruments or without the permissions it needs.
+This is the one agreement nothing checks. The device strategy's code refers to its instruments as 0 and 1, and assumes something about each: that instrument 0 is the one it quotes, that instrument 1 has no book, and so on. The host decides which symbol goes where, and what the device strategy may do with it, through the order and the flags of the execution's instruments (see [Host Applications > Running a Device Strategy > Choosing What the Strategy Trades](../host-applications/fpga-control.md#choosing-what-the-strategy-trades)). If the two disagree, the device strategy runs anyway, on the wrong instruments or without the permissions it needs.
 
-The protection has to come from the device strategy: check, at startup, that each instrument is there and can do what the device strategy needs, using `hfb_symbol_map`, `hfb_instrument_permissions` and `hfb_instrument_tick()` (see [Instruments](../fpga-strategies/strategy.md#instruments)), and return from `main()` straight away if it doesn't. A device strategy can also check things the host can't know about, like an instrument's tick having the value its logic was written for.
+The protection has to come from the device strategy: check, at startup, that each instrument is there and can do what the device strategy needs, using `hfb_symbol_map`, `hfb_instrument_permissions` and `hfb_instrument_tick()` (see [FPGA Strategies > Introduction > Instruments](../fpga-strategies/strategy.md#instruments)), and return from `main()` straight away if it doesn't. A device strategy can also check things the host can't know about, like an instrument's tick having the value its logic was written for.
 
 ## Parameters
 
-The schema and size of the parameters sent by the host must be exactly those the device strategy declares. The host application compares them before preparing the execution, and rejects the configuration if they differ, including when one side has parameters and the other doesn't. See [Execution Parameters](execution-parameters.md).
+The schema and size of the parameters sent by the host must be exactly those the device strategy declares. The host application compares them before preparing the execution, and rejects the configuration if they differ, including when one side has parameters and the other doesn't. See [Host and FPGA Together > Execution Parameters](execution-parameters.md).
 
 ## Command Budget
 

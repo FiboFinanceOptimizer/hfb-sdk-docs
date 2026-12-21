@@ -2,7 +2,7 @@
 
 A *worker* manages the thread in which a host application's logic runs. A worker follows the books of the instruments it subscribes to, receives the reports for its own orders, keeps its own timers, can send orders of its own, and decides how and when to run a device strategy on the FPGA. A host application has at least one worker.
 
-This page goes into detail on the third step shown in "[skeleton of an application](intro.md#the-shape-of-a-host-application)", encompassing the steps between creating the worker and calling `start()`.
+This page goes into detail on the third step of the skeleton shown in [Host Applications > Introduction > The Shape of a Host Application](intro.md#the-shape-of-a-host-application), encompassing the steps between creating the worker and calling `start()`.
 
 Workers are created with the `create_cpu_worker()` method, which receives an instance of `hfb::CpuWorkerOptions` as an argument and returns a `std::shared_ptr<hfb::CpuWorker>`. An example is shown below:
 
@@ -14,7 +14,7 @@ options.risk        = {25, 1000, 1, 100000000};    // see Risk Limits below
 auto worker = app.create_cpu_worker(options);
 ```
 
-The instruments listed within a worker's options must be among the instruments specified when setting up the host application session's (see [Setup > Application Session > Instruments](setup.md#instruments)), and each worker needs a different name.
+The instruments listed within a worker's options must be among the instruments specified when setting up the host application session's (see [Host Applications > Host Application Setup > Instruments](setup.md#instruments)), and each worker needs a different name.
 
 ## Callbacks
 
@@ -25,7 +25,7 @@ A worker does its work in callbacks, which the host application calls as things 
 | `on_book(f)` | the book of a subscribed instrument changes |
 | `on_report(f)` | a report about one of the worker's orders arrives |
 | `on_timer(f)` | one of the worker's timers expires |
-| `on_fpga(f)` | the device strategy changes state (see [Running a Strategy](fpga-control.md)) |
+| `on_fpga(f)` | the device strategy changes state (see [Host Applications > Running a Device Strategy](fpga-control.md)) |
 
 Put together, creating a worker and giving it its callbacks looks roughly like this:
 
@@ -87,7 +87,7 @@ worker->on_book([&](const hfb::BookView &book) {
 });
 ```
 
-The latest book of any instrument can also be read at any time with `app.book()` (see [Market Information](setup.md#market-information)).
+The latest book of any instrument can also be read at any time with `app.book()` (see [Host Applications > Host Application Setup > Market Information](setup.md#market-information)).
 
 In the context of a whole host application, following a book looks roughly like this:
 
@@ -199,14 +199,14 @@ auto modified  = worker->modify_order(order_id, new_price, new_quantity);
 auto cancelled = worker->cancel_order(order_id);
 ```
 
-The time-in-force values mean the same as for the device strategy (see [Time-in-Force](../fpga-strategies/sending-orders.md#time-in-force)). A MODIFY carries the new price and the new total quantity. The price must be a multiple of the instrument's tick.
+The time-in-force values mean the same as for the device strategy (see [FPGA Strategies > Sending Orders > Time-in-Force](../fpga-strategies/sending-orders.md#time-in-force)). A MODIFY carries the new price and the new total quantity. The price must be a multiple of the instrument's tick.
 
 Each call returns an `hfb::Submission`, which converts to `true` when the command was accepted into the outgoing queue. As with the device strategy, that only means it is on its way; whether the exchange accepted it is only known from the reports that follow. Otherwise, the returned `code` value says why it wasn't accepted:
 
 | `code` | Meaning |
 |---|---|
 | `Queued` | accepted into the queue |
-| `NotReady` | the session or the instrument's market data isn't ready yet, or the device strategy is in control (see [Running a Strategy](fpga-control.md)) |
+| `NotReady` | the session or the instrument's market data isn't ready yet, or the device strategy is in control (see [Host Applications > Running a Device Strategy](fpga-control.md)) |
 | `Invalid` | the instrument isn't one the worker subscribes to |
 | `RiskRejected` | the order breaks a limit, isn't on a tick, or the instrument can't be traded |
 | `Full` | the outgoing queue is full; try again later |
@@ -267,10 +267,10 @@ Behind the scenes, the host library keeps its own record of every order, both th
 
 - it matches each report to its order and hands it to the worker that owns the order;
 - it refuses to modify or cancel an order that doesn't exist (`UnknownOrder`), that already has a command waiting for an answer (`Inflight`) or that has already finished (`Closed`);
-- it only lets a device strategy be started on the FPGA when no order is open and every position is zero (see [Running a Strategy](fpga-control.md#requests));
+- it only lets a device strategy be started on the FPGA when no order is open and every position is zero (see [Host Applications > Running a Device Strategy > Requests](fpga-control.md#requests));
 - if the exchange ever cancels a trade that already happened, it faults, since its positions no longer match the exchange's.
 
-Most of this record, though, can't be read by the program. There is no way to ask the host application which of a worker's orders are open, at what price, or how much of them is left. The positions are the only part that can be read, through a function presented in [Running a Strategy](fpga-control.md#states), and they cover the whole session: every worker and the device strategy together, not a single worker.
+Most of this record, though, can't be read by the program. There is no way to ask the host application which of a worker's orders are open, at what price, or how much of them is left. The positions are the only part that can be read, through a function presented in [Host Applications > Running a Device Strategy > States](fpga-control.md#states), and they cover the whole session: every worker and the device strategy together, not a single worker.
 
 So a worker that needs to know about its own orders, which is nearly every worker that trades, has to keep track of them itself, from the IDs `send_order()` returns and from the reports that follow.
 

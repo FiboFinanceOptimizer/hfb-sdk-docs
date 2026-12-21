@@ -1,6 +1,6 @@
 # Walkthrough: selector and longshort
 
-`selector` is a host application that runs the `longshort` device strategy, a market maker that trades two related instruments against each other. Compared with [configured_quote](example-configured-quote.md), the balance is the other way around: the host application is short and simple, and the device strategy is a complete trading engine.
+`selector` is a host application that runs the `longshort` device strategy, a market maker that trades two related instruments against each other. Compared with `configured_quote` (see [Examples > Walkthrough: configured_quote](example-configured-quote.md)), the balance is the other way around: the host application is short and simple, and the device strategy is a complete trading engine.
 
 | Files | Contents |
 |---|---|
@@ -29,7 +29,7 @@ selected.snapshot_source = hfb::FpgaSnapshotSource::Cpu;
 
 There are no parameters: everything the device strategy needs to know is either filled in by the host or a constant in its code.
 
-The order of the instruments is what the device strategy relies on. `DOLV26` becomes instrument 0, with a book and allowed to trade; `WDOV26` becomes instrument 1, allowed to trade but without a book. The device strategy prices both from the one book it has. Swapping the two would hand the device strategy the wrong legs: its startup checks would still pass, since both instruments are tradable and the book is instrument 0's, and it would quote and hedge the wrong contracts. Nothing on either side would notice (see [What Has to Match](../host-and-fpga/contract.md#instruments)).
+The order of the instruments is what the device strategy relies on. `DOLV26` becomes instrument 0, with a book and allowed to trade; `WDOV26` becomes instrument 1, allowed to trade but without a book. The device strategy prices both from the one book it has. Swapping the two would hand the device strategy the wrong legs: its startup checks would still pass, since both instruments are tradable and the book is instrument 0's, and it would quote and hedge the wrong contracts. Nothing on either side would notice (see [Host and FPGA Together > What Has to Match > Instruments](../host-and-fpga/contract.md#instruments)).
 
 "Both books are valid" is only a placeholder for the real decision. The point of the example is the shape of the host application: the host watches the market, possibly many instruments of it, and picks the moment and the instruments; the device strategy does the fast part.
 
@@ -47,7 +47,7 @@ The device strategy makes a market in `WDOV26` (the mini dollar future, instrume
 
 ### Two Ways to Run the Same Engine
 
-`longshort_polling/strategy.c` is the polling loop from [Events](../fpga-strategies/events.md#polling); `longshort_events/strategy.c` registers the same function for all three event types and calls `hfb_run()`. Both send every event to the same engine function, so the choice of style can't change the trades:
+`longshort_polling/strategy.c` is the polling loop from [FPGA Strategies > Events > Polling](../fpga-strategies/events.md#polling); `longshort_events/strategy.c` registers the same function for all three event types and calls `hfb_run()`. Both send every event to the same engine function, so the choice of style can't change the trades:
 
 ```c
 int main(void)
@@ -88,13 +88,13 @@ The engine never opens a round unless enough of its command budget is left to fi
 
 ### Settings
 
-All of the device strategy's settings are `#ifndef` constants in `longshort_state.h`: quantities, the margin, timeouts, the maximum position, the message rate and more. Assertions in the engine reject combinations that don't make sense at build time. They are changed with `-D` when building (see [Building](../building-and-running/building.md)):
+All of the device strategy's settings are `#ifndef` constants in `longshort_state.h`: quantities, the margin, timeouts, the maximum position, the message rate and more. Assertions in the engine reject combinations that don't make sense at build time. They are changed with `-D` when building (see [Building and Running > Building](../building-and-running/building.md)):
 
 ```bash
 strategy-build longshort_polling -D LS_EDGE=3000 -D LS_QUOTE_QTY=10
 ```
 
-Any change means rebuilding the device strategy. Turning the main settings into [execution parameters](../host-and-fpga/execution-parameters.md) would let the host change them for each execution instead.
+Any change means rebuilding the device strategy. Turning the main settings into execution parameters (see [Host and FPGA Together > Execution Parameters](../host-and-fpga/execution-parameters.md)) would let the host change them for each execution instead.
 
 ### Executions and State
 

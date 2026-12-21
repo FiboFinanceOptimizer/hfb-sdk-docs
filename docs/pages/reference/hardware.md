@@ -12,7 +12,7 @@ This page gathers the details of the hardware the SDK 0.0.15 is built for. They 
 | Bitstream | `fpga/hardware/hfb.xclbin` |
 | Clock of the device strategy's CPU | 235 MHz |
 
-The bitstream changes with every release that changes the hardware, and so can the clock. A device strategy should never assume a clock frequency; the SDK's [conversion helpers](../fpga-strategies/events.md#microseconds-and-cycles) use the value the host gives them.
+The bitstream changes with every release that changes the hardware, and so can the clock. A device strategy should never assume a clock frequency; the SDK's conversion helpers (see [FPGA Strategies > Events > Microseconds and Cycles](../fpga-strategies/events.md#microseconds-and-cycles)) use the value the host gives them.
 
 ## The Strategy's CPU
 

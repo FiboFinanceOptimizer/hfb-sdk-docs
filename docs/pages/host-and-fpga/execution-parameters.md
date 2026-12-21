@@ -80,11 +80,11 @@ int main(void)
 }
 ```
 
-`hfb_execution_generation()` returns the number of the current execution, the same one that makes up the upper half of the device strategy's client IDs (see [Sending Orders](../fpga-strategies/sending-orders.md#sending-an-order)). Printing it along with the parameters, once at startup, makes the device strategy's log easy to match with what the host sent.
+`hfb_execution_generation()` returns the number of the current execution, the same one that makes up the upper half of the device strategy's client IDs (see [FPGA Strategies > Sending Orders > Sending an Order](../fpga-strategies/sending-orders.md#sending-an-order)). Printing it along with the parameters, once at startup, makes the device strategy's log easy to match with what the host sent.
 
 ## In the Host Application
 
-The host fills in the `parameters` member of the execution's configuration (see [Running a Strategy](../host-applications/fpga-control.md)): the schema, and the bytes themselves.
+The host fills in the `parameters` member of the execution's configuration (see [Host Applications > Running a Device Strategy](../host-applications/fpga-control.md)): the schema, and the bytes themselves.
 
 ```cpp
 #include "../shared/quote_params.h"
@@ -123,6 +123,6 @@ Before it prepares an execution, the host compares the schema and the size it wa
 
 ## What Parameters Can't Do
 
-Parameters only reach the device strategy's own logic. They don't change the risk limits, which come from the session and the worker (see [Running a Strategy](../host-applications/fpga-control.md#risk-limits)), and the hardware enforces those whatever the parameters say. Making a device strategy accept larger orders takes larger limits on the host side, not larger parameters.
+Parameters only reach the device strategy's own logic. They don't change the risk limits, which come from the session and the worker (see [Host Applications > Running a Device Strategy > Risk Limits](../host-applications/fpga-control.md#risk-limits)), and the hardware enforces those whatever the parameters say. Making a device strategy accept larger orders takes larger limits on the host side, not larger parameters.
 
 Changing which parameters exist, or what they mean, takes a new schema and rebuilding both programs.

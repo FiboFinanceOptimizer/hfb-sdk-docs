@@ -49,7 +49,7 @@ A few other environment variables are used by the SDK and its examples:
 
 ## Working Directory
 
-The SDK's launchers always run host programs from a fixed working directory: the SDK's own directory, unless `HFB_WORKDIR` says otherwise. Relative paths in configuration files and the log files written while running (see [Telemetry](../fpga-strategies/telemetry.md)) are relative to that directory.
+The SDK's launchers always run host programs from a fixed working directory: the SDK's own directory, unless `HFB_WORKDIR` says otherwise. Relative paths in configuration files and the log files written while running (see [FPGA Strategies > Telemetry](../fpga-strategies/telemetry.md)) are relative to that directory.
 
 An SDK installed in `/opt/fibo` is read-only for normal users, so set `HFB_WORKDIR` to a directory of your own, usually the project you're working on, before running anything:
 

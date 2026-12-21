@@ -28,7 +28,7 @@ auto request = worker->fpga_configure(execution);
 - `hfb::FpgaTrade`: the device strategy may trade it;
 - both, combined with `|`.
 
-The first entry must have `hfb::FpgaBook`. Every symbol must be one of the worker subscribes to and one of the session's instruments; to have `hfb::FpgaTrade`, it must also be tradable in the session. And an instrument with `hfb::FpgaBook` must have its incremental feed arriving on `fpga:0`, since that's the only way the card can keep its book (see [Market Data](setup.md#market-data)).
+The first entry must have `hfb::FpgaBook`. Every symbol must be one of the worker subscribes to and one of the session's instruments; to have `hfb::FpgaTrade`, it must also be tradable in the session. And an instrument with `hfb::FpgaBook` must have its incremental feed arriving on `fpga:0`, since that's the only way the card can keep its book (see [Host Applications > Host Application Setup > Market Data](setup.md#market-data)).
 
 Nothing checks that these choices match what the device strategy expects. If the device strategy is written for a book on instrument 0 and a trade-only instrument 1, the host has to configure it that way. That's why device strategies should check their instruments at startup.
 
@@ -40,13 +40,13 @@ The budget must be positive and no larger than the worker's `max_commands`. The 
 
 ### Risk Limits
 
-The device strategy doesn't get limits of its own. Its quantity and price limits are those of the session and of the worker that runs it, together: the smallest maximum quantity and price, the largest minimum price. The device strategy sees them in `hfb_config` (see [Instruments](../fpga-strategies/strategy.md#instruments)), and the hardware enforces them on every order.
+The device strategy doesn't get limits of its own. Its quantity and price limits are those of the session and of the worker that runs it, together: the smallest maximum quantity and price, the largest minimum price. The device strategy sees them in `hfb_config` (see [FPGA Strategies > Introduction > Instruments](../fpga-strategies/strategy.md#instruments)), and the hardware enforces them on every order.
 
 ### Other Settings
 
 | Field | Default | Meaning |
 |---|---|---|
-| `parameters` | none | values sent to the device strategy; see [Execution Parameters](../host-and-fpga/execution-parameters.md) |
+| `parameters` | none | values sent to the device strategy; see [Host and FPGA Together > Execution Parameters](../host-and-fpga/execution-parameters.md) |
 | `timeout_ms` | 30000 | the longest any step of preparing or pausing may take |
 | `snapshot_source` | `Nic` | where the card's books start from, see below |
 
@@ -68,14 +68,14 @@ The worker follows the device strategy through its `on_fpga()` callback, which r
 | `Rejected` | a request was refused; `reason` says why |
 | `Fault` | something went wrong that the host application can't recover from |
 
-`hfb::fpga_state_name()` turns a state into a printable name, and `reason` holds a description of what happened. The same status, with the latest values, can be read at any time with `worker->fpga_status()`.
+`hfb::fpga_state_name()` turns a state into a printable name, and `reason` holds a description of what happened. The same status, with the latest values, can be read at any time from the host application with `worker->fpga_status()`.
 
 A normal execution goes through these states in order:
 
 ```text
-fpga_configure() → Preparing → WaitingSnapshot → Prepared
-fpga_start()     → Running
-main() returns, or fpga_pause() → Draining → Paused
+fpga_configure()                         → Preparing → WaitingSnapshot → Prepared
+fpga_start()                             → Running
+device's main() returns, or fpga_pause() → Draining → Paused
 ```
 
 A worker that changes its mind after `Prepared` can call `fpga_pause()` instead of `fpga_start()`. Once `Paused`, the device strategy can be configured again for a new execution, maybe with other instruments or parameters. It can't be resumed: `fpga_start()` only works on a freshly prepared execution.
@@ -98,13 +98,13 @@ Even a queued configuration can still be rejected later. Before preparing anythi
 
 That last condition is checked again when the device strategy starts. The device strategy always starts flat: whatever the previous execution left behind, the host has to close before the next one can begin.
 
-## Who Is in Control
+## Further Notes on Device vs. Host Control
 
-The host and the device strategy never trade at the same time. From the moment a configuration is accepted until the device strategy is `Paused`, the device strategy owns all trading: every order a worker tries to send, including cancels, is answered with `NotReady`.
+The host and the device strategy never trade at the same time. From the moment a configuration is accepted until the device strategy is `Paused`, the device strategy owns all trading; every order a worker tries to send, including cancels, is answered with `NotReady`.
 
 While the device strategy runs, the host application still sees everything it does. Each order the device strategy sends is recorded, and its reports reach the worker that ran the device strategy, with `origin` set to `hfb::Origin::Fpga`. That is how the host knows, once it's back in control, which orders the device strategy left open and what position it built.
 
-Once the state is `Paused`, those orders are the host's responsibility. It can leave them, cancel them, or hedge the position; the SDK doesn't choose. All of the SDK's examples follow the same pattern: they keep the set of orders the device strategy has open, from the reports, and cancel what's left once the device strategy is paused:
+Once the state is `Paused`, those orders and that position are the host's responsibility. What it does with them is up to the host application, with one condition: a device strategy can only be configured and started again when the host has **no open order and no position** in any instrument (see [Host Applications > Running a Device Strategy > Requests](#requests)). So if the device strategy is going to run again, the host has to cancel every order it left open and close the position it built, instrument by instrument.
 
 ```cpp
 std::set<hfb::OrderId> open, cancelling;
@@ -143,7 +143,7 @@ Every status and every report from the device strategy's orders carries a `gener
 
 ## Putting It Together
 
-Here is the [skeleton from the Introduction](intro.md#the-shape-of-a-host-application), extended with everything on this page. It waits for a valid book, runs the device strategy on that one instrument, and pauses it after a minute or when Ctrl+C is pressed, unless the device strategy returns from `main()` first. Either way, it then cancels whatever the device strategy left open and exits. The parts that didn't change, the session and the helper functions, are left out.
+Here is the skeleton from [Host Applications > Introduction > The Shape of a Host Application](intro.md#the-shape-of-a-host-application), extended with everything on this page. It waits for a valid book, runs the device strategy on that one instrument, and pauses it after a minute or when Ctrl+C is pressed, unless the device strategy returns from `main()` first. Either way, it then cancels whatever the device strategy left open and exits. The parts that didn't change, the session and the helper functions, are left out.
 
 ```cpp
 #include <hfb.h>
@@ -286,9 +286,9 @@ int main(int argc, char **argv)
 
 Compared with the skeleton:
 
-- the worker no longer prints books; its **timer** now decides when to configure the device strategy, and when to pause it;
+- the worker no longer prints books; its timer now decides when to configure the device strategy, and when to pause it;
 - a new **`on_fpga()`** callback starts the device strategy once it's `Prepared`, notes when it's `Running`, and takes control once it's `Paused`; a rejection or a fault throws, which faults the whole host application;
-- the **reports** callback keeps the set of the device strategy's open orders, for the clean-up;
+- the reports callback keeps the set of the device strategy's open orders, for the clean-up;
 - **`main()`** no longer waits for Ctrl+C itself, but for `finished`, which the callbacks set once the device strategy has run and nothing it left behind is still open. Ctrl+C only asks the device strategy to pause.
 
-The position the device strategy built is left as it is. Before the device strategy could run again, the host application would have to close it (see [Requests](#requests)).
+The position the device strategy built is left as it is. Before the device strategy could run again, the host application would have to close it (see [Host Applications > Running a Device Strategy > Requests](#requests)).

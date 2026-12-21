@@ -69,7 +69,7 @@ It is important to keep in mind that, when using the callback structure, the run
 
 Regarding the contents of the handlers themselves, a handler must do bounded work and return as quickly as possible. Remember: the softcore CPU is single core and single thread, and callbacks are ordinary C calls, not interrupts. While a handler runs, no other event can be delivered.
 
-To exit, a handler calls `hfb_request_exit(code)`. This only sets a flag; once the current handler returns, `hfb_run()` releases the event and returns `code`. It cannot interrupt a handler that never returns. Returning from `main()` releases any acquired event and ends the execution, handing control back to the host (see [Executions](strategy.md#executions)). The next execution starts from the beginning of `main()` again.
+To exit, a handler calls `hfb_request_exit(code)`. This only sets a flag; once the current handler returns, `hfb_run()` releases the event and returns `code`. It cannot interrupt a handler that never returns. Returning from `main()` releases any acquired event and ends the execution, handing control back to the host (see [FPGA Strategies > Introduction > Executions](strategy.md#executions)). The next execution starts from the beginning of `main()` again.
 
 ### Polling
 

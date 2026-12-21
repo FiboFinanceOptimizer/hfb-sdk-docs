@@ -1,6 +1,6 @@
 # Introduction
 
-An HFB host application is an ordinary C++ program which runs on the machine that hosts the FPGA card. It includes the `<hfb.h>` header from the SDK's `cpu/include` directory, and links against `libhfb.so` from `cpu/lib`; [Building](../building-and-running/building.md) shows how. Everything in the API lives in the `hfb` namespace.
+An HFB host application is an ordinary C++ program which runs on the machine that hosts the FPGA card. It includes the `<hfb.h>` header from the SDK's `cpu/include` directory, and links against `libhfb.so` from `cpu/lib`; see [Building and Running > Building](../building-and-running/building.md) for how. Everything in the API lives in the `hfb` namespace.
 
 !!! note
     The host and the device strategy each have a header called `hfb.h`, but they are different files. The device strategy's is in `fpga/include` and is C; the host's is in `cpu/include` and is C++.
@@ -9,7 +9,7 @@ At the center of the API is `hfb::Application`. It owns the FPGA card for as lon
 
 1. Construct it. This doesn't touch the card.
 2. Give it the session's configuration with `configure()`.
-3. Create one or more *workers* and register their callbacks (see [Workers](workers.md) below).
+3. Create one or more *workers* and register their callbacks (see [Host Applications > Workers](workers.md)).
 4. Call `start()`, which loads the bitstream and the device strategy onto the card and connects to the exchange.
 5. Let the workers do their job, while `main()` waits.
 6. Call `stop()`.
@@ -134,7 +134,7 @@ int main(int argc, char **argv)
 Everything else in this section belongs somewhere in this program:
 
 - The session's settings, described in the rest of this page, go in `make_session()`.
-- Callbacks, timers and the worker's own orders, described in [Workers](workers.md), are set up between creating the worker and calling `start()`. The callbacks' bodies only run later, on the worker's thread, once the host application has started.
-- Running the device strategy, described in [Running a Strategy](fpga-control.md), adds to the timer callback and needs an `on_fpga()` callback too. That page ends with this same program, extended to run the device strategy and clean up after it.
+- Callbacks, timers and the worker's own orders, described in [Host Applications > Workers](workers.md), are set up between creating the worker and calling `start()`. The callbacks' bodies only run later, on the worker's thread, once the host application has started.
+- Running the device strategy, described in [Host Applications > Running a Device Strategy](fpga-control.md), adds to the timer callback and needs an `on_fpga()` callback too. That page ends with this same program, extended to run the device strategy and clean up after it.
 
-The program is built with `cpu-build` and run with `cpu-run` (see [Building](../building-and-running/building.md) and [Running](../building-and-running/running.md)).
+The program is built with `cpu-build` and run with `cpu-run` (see [Building and Running > Building](../building-and-running/building.md) and [Building and Running > Running](../building-and-running/running.md)).

@@ -2,7 +2,7 @@
 
 To tie the previous sections together, this page walks through a small but complete device strategy, and the host application that runs it. It trades one instrument and never has more than one order at the exchange. While it has no position, it keeps a buy order resting at the best bid, moving it whenever the bid moves. When that order fills, it switches sides and rests a sell order for the whole position at the best ask, following the ask the same way. If the book stops being usable (the market isn't open, the spread is too wide, or no updates have arrived for a while), it pulls its order, and if something happens that it doesn't expect, it stops trading altogether.
 
-Along the way it uses most of what the earlier sections covered: BOOK and REPORT handlers, a periodic timer, NEW, MODIFY and CANCEL orders sent through a template, and both kinds of telemetry, `hfb_stats` and `hfb_printf()`. The one thing it leaves out is market depth, since it only ever looks at the top of the book. The whole device strategy fits in a single `strategy.c`, which is reproduced in full [further down](#full-source), followed by [the host application](#running-it) that runs it.
+Along the way it uses most of what the earlier sections covered: BOOK and REPORT handlers, a periodic timer, NEW, MODIFY and CANCEL orders sent through a template, and both kinds of telemetry, `hfb_stats` and `hfb_printf()`. The one thing it leaves out is market depth, since it only ever looks at the top of the book. The whole device strategy fits in a single `strategy.c`, which is reproduced in full further down, followed by the host application that runs it (see [Examples > Commented Example: A Bid-Joining Quoter > Full Source](#full-source) and [Examples > Commented Example: A Bid-Joining Quoter > Running It](#running-it)).
 
 We'll go through the code in the order that makes it easiest to follow, which isn't the order it has in the file. C needs each function to appear before it's used, so in the actual source the configuration and state come first, followed by `halt()`, `send()`, `decide()`, the three handlers, and finally `main()`.
 
@@ -15,9 +15,9 @@ All the device strategy says about its configuration is that it comes from the h
 HFB_HOST_CONFIGURED();
 ```
 
-The device strategy trades a single instrument, number 0, which it both follows and trades. Which instrument that is, and the limits its orders must respect, are chosen by the host application shown at the [end of the page](#running-it).
+The device strategy trades a single instrument, number 0, which it both follows and trades. Which instrument that is, and the limits its orders must respect, are chosen by the host application shown at the end of the page (see [Examples > Commented Example: A Bid-Joining Quoter > Running It](#running-it)).
 
-Everything specific to the device strategy itself is a plain `#define`. The timing values are written in microseconds, which are easier to think about, and converted to clock cycles once at startup with `hfb_us_to_cycles()` (see [Microseconds and Cycles](../fpga-strategies/events.md#microseconds-and-cycles)):
+Everything specific to the device strategy itself is a plain `#define`. The timing values are written in microseconds, which are easier to think about, and converted to clock cycles once at startup with `hfb_us_to_cycles()` (see [FPGA Strategies > Events > Microseconds and Cycles](../fpga-strategies/events.md#microseconds-and-cycles)):
 
 ```c
 #define ORDER_QTY         1u   // size of each entry order
@@ -57,7 +57,7 @@ static struct {
 } s;
 ```
 
-Each execution starts flat, with all of `s` set to zero (see [Executions](../fpga-strategies/strategy.md#executions)), so the position counted here is the device strategy's whole position.
+Each execution starts flat, with all of `s` set to zero (see [FPGA Strategies > Introduction > Executions](../fpga-strategies/strategy.md#executions)), so the position counted here is the device strategy's whole position.
 
 Most of the design hinges on `pending`. The device strategy never sends a request while the previous one is still waiting for its report. That makes it a little slower to react, but in exchange every report lines up with exactly one request, and these few fields are all the bookkeeping it needs.
 
@@ -219,11 +219,11 @@ static void send(const hfb_event_t *event, uint32_t opcode, uint32_t side,
 }
 ```
 
-A client ID of 0 means the execution has used up all of its IDs (see [Sending an Order](../fpga-strategies/sending-orders.md#sending-an-order)). That won't happen in practice, but checking costs nothing.
+A client ID of 0 means the execution has used up all of its IDs (see [FPGA Strategies > Sending Orders > Sending an Order](../fpga-strategies/sending-orders.md#sending-an-order)). That won't happen in practice, but checking costs nothing.
 
 Failures fall into two groups. `HFB_FULL`, `HFB_BUSY` and `HFB_DISABLED` are temporary, so `send()` records nothing and `decide()` tries again on the next event. `HFB_RISK_REJECTED` and `HFB_BAD_RECORD` mean the device strategy itself got something wrong: it built a malformed order, or one the risk guard won't accept, such as a price outside the limits or one order too many for the budget. Trying again won't help, so it halts.
 
-You may notice that every command, MODIFY and CANCEL included, uses `HFB_ORDER_DYNAMIC`. With only one order on the instrument, a MODIFY or CANCEL could get away with fewer fields (see [Modifying and Cancelling Orders](../fpga-strategies/sending-orders.md#modifying-and-cancelling-orders)). Writing all of them keeps `send()` simple, though, and makes sure the template always describes the order being acted on, even if a failed attempt left other values in it. The price and quantity of 0 on a CANCEL are harmless, since the risk guard doesn't check them on cancels.
+You may notice that every command, MODIFY and CANCEL included, uses `HFB_ORDER_DYNAMIC`. With only one order on the instrument, a MODIFY or CANCEL could get away with fewer fields (see [FPGA Strategies > Sending Orders > Modifying and Cancelling Orders](../fpga-strategies/sending-orders.md#modifying-and-cancelling-orders)). Writing all of them keeps `send()` simple, though, and makes sure the template always describes the order being acted on, even if a failed attempt left other values in it. The price and quantity of 0 on a CANCEL are harmless, since the risk guard doesn't check them on cancels.
 
 MODIFY and CANCEL reuse `s.id`. Sending a MODIFY doesn't touch `s.price` either; that only changes once the exchange confirms the modification.
 
@@ -328,12 +328,12 @@ This example is meant to be read, not run against a real market. A production de
 
 - Once halted, it simply ends the execution. It's the host application that pulls the live order, and anything more careful, like checking the order's state at the exchange first, is up to it.
 - Business rejects don't carry the order's client ID, so the ID check filters them out, and the device strategy only notices them when the acknowledgement times out.
-- There's no position limit beyond the size of a single entry order, and no profit target or stop loss: the exit sell follows the ask wherever it goes. A position left over when the execution ends has to be closed by the host before the device strategy can run again (see [Running a Strategy](../host-applications/fpga-control.md#requests)).
+- There's no position limit beyond the size of a single entry order, and no profit target or stop loss: the exit sell follows the ask wherever it goes. A position left over when the execution ends has to be closed by the host before the device strategy can run again (see [Host Applications > Running a Device Strategy > Requests](../host-applications/fpga-control.md#requests)).
 - There's no rate limit. In a fast market it sends one MODIFY per price change, as fast as the exchange answers them.
 
 ## Full Source
 
-Here is the whole device strategy in one file, in the order the compiler needs. Save it as `strategy.c` in its own directory and build it with `strategy-build` (see [Building](../building-and-running/building.md)).
+Here is the whole device strategy in one file, in the order the compiler needs. Save it as `strategy.c` in its own directory and build it with `strategy-build` (see [Building and Running > Building](../building-and-running/building.md)).
 
 ```c
 /*
@@ -593,7 +593,7 @@ int main(void)
 
 ## Running It
 
-The device strategy can't run by itself: a host application has to set up the session, choose the instrument, and start it. The one below does that, and cleans up after the device strategy when it ends. It follows the same pattern as the SDK's own examples, described in [Running a Strategy](../host-applications/fpga-control.md).
+The device strategy can't run by itself: a host application has to set up the session, choose the instrument, and start it. The one below does that, and cleans up after the device strategy when it ends. It follows the same pattern as the SDK's own examples, described in [Host Applications > Running a Device Strategy](../host-applications/fpga-control.md).
 
 It uses `session_config.h`, a small header that comes with every host application in the SDK's `cpu/examples`. It provides three helpers: `session_config()`, which builds an `hfb::ApplicationConfig` with the machine's network settings and one lab's market data channels, Order Entry server and session limits; `sdk_xclbin_path()`, which gives the path of the SDK's bitstream; and the password, read from `HFB_OE_PASSWORD`. Copy it next to `main.cpp` and edit the lab's values to match your environment.
 

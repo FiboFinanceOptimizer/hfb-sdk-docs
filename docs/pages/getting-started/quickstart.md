@@ -1,6 +1,6 @@
 # Quickstart
 
-This page runs one of the SDK's examples from start to finish against the exchange simulator, to check that everything is in place before writing anything of your own. It doesn't explain how the example works; that is what the rest of the guide is for, and the example itself is taken apart in [Walkthrough: configured_quote](../examples/example-configured-quote.md).
+This page runs one of the SDK's examples from start to finish against the exchange simulator, to check that everything is in place before writing anything of your own. It doesn't explain how the example works; that is what the rest of the guide is for, and the example itself is taken apart in [Examples > Walkthrough: configured_quote](../examples/example-configured-quote.md).
 
 The example, `configured_quote`, has both halves of an HFB system. The host application waits for a valid book, sends the device strategy a handful of parameters (side, quantity, how far from the best price to quote, and so on), and starts it. The device strategy places a single passive order, waits a moment after the exchange acknowledges it, and then hands control back to the host, which cancels the order if it's still open.
 
@@ -9,7 +9,7 @@ The example, `configured_quote`, has both halves of an HFB system. The host appl
 
 ## 1. Prepare the Environment
 
-Load the SDK's environment and pick a directory to work in (see [Installation](installation.md)):
+Load the SDK's environment and pick a directory to work in (see [Getting Started > Installation](installation.md)):
 
 ```bash
 source /opt/fibo/HFB_SDK/env.sh
@@ -17,7 +17,7 @@ mkdir -p ~/hfb && cd ~/hfb
 export HFB_WORKDIR=~/hfb
 ```
 
-The machine's network settings (the IP addresses, netmask and gateway of the card's network ports) are kept in `config/hfb.cfg` in the SDK's directory and are shared by every program. Check that they describe your machine; see [Configuration Files](../building-and-running/configuration-files.md).
+The machine's network settings (the IP addresses, netmask and gateway of the card's network ports) are kept in `config/hfb.cfg` in the SDK's directory and are shared by every program. Check that they describe your machine; see [Building and Running > Configuration Files](../building-and-running/configuration-files.md).
 
 ## 2. Copy the Example
 
@@ -37,7 +37,7 @@ strategy-build quote_fpga
 cpu-build quote_cpu
 ```
 
-`strategy-build` compiles the device strategy and writes `quote_fpga/build/strategy.cfg`, the file that tells the host how to load it. `cpu-build` compiles the host application into `quote_cpu/build/application`. Both are described in [Building](../building-and-running/building.md).
+`strategy-build` compiles the device strategy and writes `quote_fpga/build/strategy.cfg`, the file that tells the host how to load it. `cpu-build` compiles the host application into `quote_cpu/build/application`. Both are described in [Building and Running > Building](../building-and-running/building.md).
 
 The example has an offline self-test, which checks the parameters it would send without touching the card:
 

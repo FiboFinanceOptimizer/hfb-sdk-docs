@@ -1,6 +1,6 @@
 # Sending Orders
 
-A device strategy sends three kinds of order commands: NEW, MODIFY and CANCEL. Every command goes through the hardware risk guard before it can leave the FPGA, using the limits the host chose for the execution (see [Instruments](strategy.md#instruments)). Orders are always LIMIT orders, with one of three time-in-force values: DAY, IOC or FOK.
+A device strategy sends three kinds of order commands: NEW, MODIFY and CANCEL. Every command goes through the hardware risk guard before it can leave the FPGA, using the limits the host chose for the execution (see [FPGA Strategies > Introduction > Instruments](strategy.md#instruments)). Orders are always LIMIT orders, with one of three time-in-force values: DAY, IOC or FOK.
 
 Sending never blocks. Each call makes one attempt and returns a status code right away; the exchange's answer arrives later as a REPORT event.
 
@@ -36,7 +36,7 @@ The fields a device strategy normally works with are `side`, `opcode`, `price`, 
 
 ### Creating the Templates
 
-A template is created with `hfb_order_init()`, which takes the instrument index (0 or 1, see [Instruments](strategy.md#instruments)) and an initial record:
+A template is created with `hfb_order_init()`, which takes the instrument index (0 or 1, see [FPGA Strategies > Introduction > Instruments](strategy.md#instruments)) and an initial record:
 
 ```c
 uint32_t hfb_order_init(uint32_t symbol, const hfb_order_t *initial);
@@ -150,7 +150,7 @@ hfb_order_send(0, 0, 0);
 
 This resubmits the template exactly as it is, with the same client ID and timestamp. Don't call it after `HFB_ACCEPTED`, as the order would be sent a second time.
 
-Don't loop on `hfb_order_send()` inside a handler waiting for it to succeed. Either try again on a later event, or arm a timer ([Timer](events.md#timer)) and retry when it fires.
+Don't loop on `hfb_order_send()` inside a handler waiting for it to succeed. Either try again on a later event, or arm a timer ([FPGA Strategies > Events > Timer](events.md#timer)) and retry when it fires.
 
 ### Example
 

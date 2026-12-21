@@ -29,7 +29,7 @@ config.network = hfb::load_network_config(std::string(std::getenv("HFB_SDK_ROOT"
                                           "/config/hfb.cfg");
 ```
 
-The file's format is described in [Configuration Files](../building-and-running/configuration-files.md).
+The file's format is described in [Building and Running > Configuration Files](../building-and-running/configuration-files.md).
 
 The same settings can also be written in code, without any file. This is equivalent to the `config/hfb.cfg` shown in Configuration Files:
 
@@ -145,7 +145,7 @@ config.instruments = {{"DOLV26", true}, {"WDOV26", true}, {"INDV26", false}};
 
 Instruments are named by symbol only. The host application finds each one in the definition feeds when it starts, and learns its security ID, tick and market segment from there. Instruments with `false` can be watched but never traded, by the host or by the device strategy.
 
-This list doesn't say anything about which instruments the device strategy works with; those are chosen separately, every time the device strategy runs (see [Running a Strategy](fpga-control.md)), but they have to be in this list, and they have to be tradable marked as tradable in `config.instruments` to be tradable in the device strategy.
+This list doesn't say anything about which instruments the device strategy works with; those are chosen separately, every time the device strategy runs (see [Host Applications > Running a Device Strategy](fpga-control.md)), but they have to be in this list, and they have to be tradable marked as tradable in `config.instruments` to be tradable in the device strategy.
 
 ### Risk
 
@@ -159,7 +159,7 @@ config.risk.max_price    = 100000000;
 config.risk.max_notional = 2500000000ULL; // largest quantity x price in one order
 ```
 
-All five are mandatory, and they must be consistent: `min_price` must be positive and no greater than `max_price`, and `max_notional` must be at least `max_quantity` times `max_price`. Prices are integers in the same scale the books use, not decimal currency amounts. Each worker has its own, narrower limits within these (see [Workers](workers.md#risk-limits)).
+All five are mandatory, and they must be consistent: `min_price` must be positive and no greater than `max_price`, and `max_notional` must be at least `max_quantity` times `max_price`. Prices are integers in the same scale the books use, not decimal currency amounts. Each worker has its own, narrower limits within these (see [Host Applications > Workers > Risk Limits](workers.md#risk-limits)).
 
 ### Runtime
 
@@ -184,12 +184,12 @@ runtime.strategy = "my_strategy/build/strategy.cfg";        // the built strateg
 app.start(runtime);
 ```
 
-`device_index` is the card's index as XRT numbers it. `strategy` is the `strategy.cfg` file written when the device strategy was built (see [Building](../building-and-running/building.md)). Every host application loads a device strategy, even one that never runs it.
+`device_index` is the card's index as XRT numbers it. `strategy` is the `strategy.cfg` file written when the device strategy was built (see [Building and Running > Building](../building-and-running/building.md)). Every host application loads a device strategy, even one that never runs it.
 
 `start()` needs at least one worker to exist, and every callback has to be registered before it is called. It loads the bitstream, sets up the card's network, loads the device strategy, starts listening to the market data and connects to the exchange. If any of that fails, it throws. When it returns, the connection and the market data are not ready yet; they become ready in the background, and the workers find out about it as they go.
 
 !!! note
-    The device strategy is loaded, but not run. Running it is something the host application asks for explicitly, later; see [Running a Strategy](fpga-control.md).
+    The device strategy is loaded, but not run. Running it is something the host application asks for explicitly, later; see [Host Applications > Running a Device Strategy](fpga-control.md).
 
 ## Waiting and Stopping
 
@@ -217,7 +217,7 @@ A few rules keep this safe:
 Once the host application is running, it can be asked about any instrument of the session:
 
 - `app.instrument(symbol, out)` fills an `hfb::Instrument` with what the definition feed said about it (`security_id`, `tick`, `segment`) and whether it can be traded (`trade`). It returns `false` until the instrument has been found.
-- `app.book(symbol, out)` copies the latest state of its book into an `hfb::BookView` (see [Workers](workers.md#books)). It returns `false` if there is no book yet.
+- `app.book(symbol, out)` copies the latest state of its book into an `hfb::BookView` (see [Host Applications > Workers > Books](workers.md#books)). It returns `false` if there is no book yet.
 - `app.market_ready(symbol)` says whether its market data is currently in a usable state.
 
 `hfb::Application::cpu_now()` returns the host's clock, in nanoseconds. It is a steady clock, unrelated to the exchange's timestamps and to the FPGA's cycle counter.

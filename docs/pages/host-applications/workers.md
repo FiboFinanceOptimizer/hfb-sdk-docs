@@ -18,14 +18,14 @@ The instruments listed within a worker's options must be among the instruments s
 
 ## Callbacks
 
-A worker does its work in callbacks, which the application calls as things happen:
+A worker does its work in callbacks, which the host application calls as things happen:
 
 | Registration | Called when |
 |---|---|
 | `on_book(f)` | the book of a subscribed instrument changes |
 | `on_report(f)` | a report about one of the worker's orders arrives |
 | `on_timer(f)` | one of the worker's timers expires |
-| `on_fpga(f)` | the strategy on the FPGA changes state (see [Running a Strategy](fpga-control.md)) |
+| `on_fpga(f)` | the device strategy changes state (see [Running a Strategy](fpga-control.md)) |
 
 Put together, creating a worker and giving it its callbacks looks roughly like this:
 
@@ -53,11 +53,11 @@ app.start(runtime);                           // callbacks start being called fr
 
 A worker doesn't need all four; it only registers the ones it uses.
 
-Callbacks must be registered before the application starts. Each worker has its own thread, and its callbacks run on this thread sequentially, not concurrently. Two different workers, though, run in parallel, so data shared between them needs the usual protection.
+Callbacks must be registered before the host application starts. Each worker has its own thread, and its callbacks run on this thread sequentially, not concurrently. Two different workers, though, run in parallel, so data shared between them needs the usual protection.
 
-Each callback receives a reference that is only valid while the callback runs. Copy whatever you want to keep. If a callback throws an exception, the application treats it as a fault; in such cases, the application stops admitting orders, and `app.fault()` returns the exception's message.
+Each callback receives a reference that is only valid while the callback runs. Copy whatever you want to keep. If a callback throws an exception, the host application treats it as a fault; in such cases, the host application stops admitting orders, and `app.fault()` returns the exception's message.
 
-Different event types have different delivery priorities, similar to how events are delivered to device strategies. Report events have highest priority; they arrive in the order the exchange sent them. Strategy state changes come next, then timers. Book events are merged, i.e. if a book changes several times while the worker is busy, the callback only sees the latest state; `worker->metrics().coalesced` counts how often that happened.
+Different event types have different delivery priorities, similar to how events are delivered to device strategies. Report events have highest priority; they arrive in the order the exchange sent them. Device strategy state changes come next, then timers. Book events are merged, i.e. if a book changes several times while the worker is busy, the callback only sees the latest state; `worker->metrics().coalesced` counts how often that happened.
 
 ## Books
 
@@ -89,7 +89,7 @@ worker->on_book([&](const hfb::BookView &book) {
 
 The latest book of any instrument can also be read at any time with `app.book()` (see [Market Information](setup.md#market-information)).
 
-In the context of a whole application, following a book looks roughly like this:
+In the context of a whole host application, following a book looks roughly like this:
 
 ```cpp
 hfb::Application app;
@@ -127,7 +127,7 @@ auto every = worker->schedule_every(std::chrono::milliseconds(100));
 worker->cancel_timer(once);
 ```
 
-Both return an `hfb::TimerId`, and they can be scheduled before the application starts. When a timer expires, the worker's timer callback receives an `hfb::TimerEvent`, with the timer's `id`, the `deadline` it was due at and the time it was `delivered_at`. A periodic timer that falls behind isn't delivered several times in a row; `missed` says how many periods were skipped.
+Both return an `hfb::TimerId`, and they can be scheduled before the host application starts. When a timer expires, the worker's timer callback receives an `hfb::TimerEvent`, with the timer's `id`, the `deadline` it was due at and the time it was `delivered_at`. A periodic timer that falls behind isn't delivered several times in a row; `missed` says how many periods were skipped.
 
 Since all of a worker's timers share the same callback, the callback tells them apart by their `id`:
 
@@ -206,16 +206,16 @@ Each call returns an `hfb::Submission`, which converts to `true` when the comman
 | `code` | Meaning |
 |---|---|
 | `Queued` | accepted into the queue |
-| `NotReady` | the session or the instrument's market data isn't ready yet, or the strategy on the FPGA is in control (see [Running a Strategy](fpga-control.md)) |
+| `NotReady` | the session or the instrument's market data isn't ready yet, or the device strategy is in control (see [Running a Strategy](fpga-control.md)) |
 | `Invalid` | the instrument isn't one the worker subscribes to |
 | `RiskRejected` | the order breaks a limit, isn't on a tick, or the instrument can't be traded |
 | `Full` | the outgoing queue is full; try again later |
 | `UnknownOrder` | no order of this worker has that ID |
 | `Inflight` | the order still has a command waiting for its answer; wait for its report |
 | `Closed` | the order has already finished |
-| `Fault` | the application is in a faulted state |
+| `Fault` | the host application is in a faulted state |
 
-Orders are sent from within the worker's callbacks, once the application has started. An example of a worker that keeps one order resting at the top of the book is shown below:
+Orders are sent from within the worker's callbacks, once the host application has started. An example of a worker that keeps one order resting at the top of the book is shown below:
 
 ```cpp
 auto worker = app.create_cpu_worker(options);
@@ -254,23 +254,23 @@ Every report about one of a worker's orders, whether the worker itself sent it o
 
 | Field | Meaning |
 |---|---|
-| `order_id` | the order it is about, as returned by `send_order()`, or assigned by the host for the strategy's orders |
+| `order_id` | the order it is about, as returned by `send_order()`, or assigned by the host for the device strategy's orders |
 | `template_id` | the report's kind: 200 new-order acknowledgement, 201 modify acknowledgement, 202 cancel, 203 fill, 204 rejection, 206 business rejection |
 | `rejected`, `reject_reason` | whether the command was rejected, and the exchange's reason |
 | `terminal` | the order has finished: fully filled, or cancelled |
 | `filled_quantity`, `fill_price` | for a fill, the quantity and price of this fill |
 | `leaves` | for a fill, the quantity still open |
-| `origin` | `hfb::Origin::Cpu` for the worker's own orders, `hfb::Origin::Fpga` for the strategy's |
+| `origin` | `hfb::Origin::Cpu` for the worker's own orders, `hfb::Origin::Fpga` for the device strategy's |
 | `symbol` | the instrument |
 
-Behind the scenes, the host library keeps its own record of every order, both the workers' and the device strategy's, and of the position in each instrument, adding up fills as they arrive. A fill reported twice is only counted once. The application uses this record for its own checks:
+Behind the scenes, the host library keeps its own record of every order, both the workers' and the device strategy's, and of the position in each instrument, adding up fills as they arrive. A fill reported twice is only counted once. The host application uses this record for its own checks:
 
 - it matches each report to its order and hands it to the worker that owns the order;
 - it refuses to modify or cancel an order that doesn't exist (`UnknownOrder`), that already has a command waiting for an answer (`Inflight`) or that has already finished (`Closed`);
-- it only lets a strategy be started on the FPGA when no order is open and every position is zero (see [Running a Strategy](fpga-control.md#requests));
+- it only lets a device strategy be started on the FPGA when no order is open and every position is zero (see [Running a Strategy](fpga-control.md#requests));
 - if the exchange ever cancels a trade that already happened, it faults, since its positions no longer match the exchange's.
 
-Most of this record, though, can't be read by the program. There is no way to ask the application which of a worker's orders are open, at what price, or how much of them is left. The positions are the only part that can be read, through a function presented in [Running a Strategy](fpga-control.md#states), and they cover the whole session: every worker and the strategy together, not a single worker.
+Most of this record, though, can't be read by the program. There is no way to ask the host application which of a worker's orders are open, at what price, or how much of them is left. The positions are the only part that can be read, through a function presented in [Running a Strategy](fpga-control.md#states), and they cover the whole session: every worker and the device strategy together, not a single worker.
 
 So a worker that needs to know about its own orders, which is nearly every worker that trades, has to keep track of them itself, from the IDs `send_order()` returns and from the reports that follow.
 
@@ -301,7 +301,7 @@ app.start(runtime);
 
 `worker->metrics()` returns counters for the worker, e.g. how many books, reports and timers it delivered, how many books were merged, how many commands it sent, how many events are still waiting, and the longest delay between a book arriving and its callback running. Its `fault` field holds the worker's last captured error, if any.
 
-The metrics can be read from any thread, for example from the main thread while it waits for the application to stop:
+The metrics can be read from any thread, for example from the main thread while it waits for the host application to stop:
 
 ```cpp
 auto worker = app.create_cpu_worker(options);

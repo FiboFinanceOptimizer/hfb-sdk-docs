@@ -1,14 +1,14 @@
 # Walkthrough: configured_quote
 
-`configured_quote` is the SDK's example of a host application and a strategy working together, with [execution parameters](../host-and-fpga/execution-parameters.md) passed from one to the other. It is the example run in the [Quickstart](../getting-started/quickstart.md). It comes in three files:
+`configured_quote` is the SDK's example of a host application and a device strategy working together, with [execution parameters](../host-and-fpga/execution-parameters.md) passed from one to the other. It is the example run in the [Quickstart](../getting-started/quickstart.md). It comes in three files:
 
 | File | Contents |
 |---|---|
 | `cpu/examples/configured_quote/main.cpp` | the host application |
-| `fpga/examples/configured_quote/strategy.c` | the strategy |
+| `fpga/examples/configured_quote/strategy.c` | the device strategy |
 | `quote_params.h`, in both directories | the parameters, shared by both |
 
-The idea is simple. The host application decides the order: side, quantity, how far from the best price, how much liquidity there must be at the top of the book, and how long to keep the order after the exchange acknowledges it. The strategy waits for a book that qualifies, sends a single passive LIMIT order, and returns from `main()` once that time has passed or the order is done. The host then cancels the order if it's still open.
+The idea is simple. The host application decides the order: side, quantity, how far from the best price, how much liquidity there must be at the top of the book, and how long to keep the order after the exchange acknowledges it. The device strategy waits for a book that qualifies, sends a single passive LIMIT order, and returns from `main()` once that time has passed or the order is done. The host then cancels the order if it's still open.
 
 ## The Parameters
 
@@ -72,19 +72,19 @@ If the answer is `NotReady`, the Order Entry session is usually still connecting
 
 The `on_fpga()` callback does three things:
 
-- on `Prepared`, it starts the strategy, or pauses it straight away if Ctrl+C was pressed in the meantime;
-- on `Running`, it notes the time, so the timer can pause the strategy if nothing has happened after 20 seconds;
+- on `Prepared`, it starts the device strategy, or pauses it straight away if Ctrl+C was pressed in the meantime;
+- on `Running`, it notes the time, so the timer can pause the device strategy if nothing has happened after 20 seconds;
 - on `Paused`, it takes control and starts cleaning up.
 
-A `Rejected` or `Fault` state throws an exception, which faults the application and ends it; the example never retries on its own.
+A `Rejected` or `Fault` state throws an exception, which faults the host application and ends it; the example never retries on its own.
 
-The clean-up is the pattern described in [Who Is in Control](../host-applications/fpga-control.md#who-is-in-control): the reports callback keeps the set of the strategy's orders that are still open, and once the strategy is paused, the application cancels them and waits until `fpga_status()` shows no open order and no pending command. It then prints the positions, which it leaves as they are, and finishes.
+The clean-up is the pattern described in [Who Is in Control](../host-applications/fpga-control.md#who-is-in-control): the reports callback keeps the set of the device strategy's orders that are still open, and once the device strategy is paused, the host application cancels them and waits until `fpga_status()` shows no open order and no pending command. It then prints the positions, which it leaves as they are, and finishes.
 
 ## The Strategy
 
 ### Startup
 
-The strategy declares both its configuration and its parameters:
+The device strategy declares both its configuration and its parameters:
 
 ```c
 HFB_HOST_CONFIGURED();
@@ -107,7 +107,7 @@ It also takes the one client ID the order will use, and prints what it received,
 
 ### The Event Loop
 
-`main()` uses polling. Each event goes to `configured_quote_event()`, which returns 0 to keep going, 1 when the strategy is done, or a negative number on an error. The event is always released before `main()` acts on that answer:
+`main()` uses polling. Each event goes to `configured_quote_event()`, which returns 0 to keep going, 1 when the device strategy is done, or a negative number on an error. The event is always released before `main()` acts on that answer:
 
 ```c
 for (;;) {
@@ -127,7 +127,7 @@ for (;;) {
 
 ### Sending the Order
 
-On each BOOK event, until the order has been sent, the strategy checks that the book is open, has both sides and isn't crossed, and that the quantity at the top of *its* side is at least `min_top_quantity`. It then computes a passive price, `offset_ticks` ticks behind the best price on its side, and sends the order:
+On each BOOK event, until the order has been sent, the device strategy checks that the book is open, has both sides and isn't crossed, and that the quantity at the top of *its* side is at least `min_top_quantity`. It then computes a passive price, `offset_ticks` ticks behind the best price on its side, and sends the order:
 
 ```c
 update.price = price;
@@ -139,11 +139,11 @@ const uint32_t rc = hfb_order_send(0, &update,
 
 Everything else was set in the template at startup, so only the price, the client ID and the timestamp change. That's one of the masks with a shorter path through the hardware (see [Sending an Order](../fpga-strategies/sending-orders.md#sending-an-order)).
 
-If the order is refused because the output is busy or full, the strategy doesn't loop; it waits for the next book. If the risk guard refuses it, the strategy returns with an error.
+If the order is refused because the output is busy or full, the device strategy doesn't loop; it waits for the next book. If the risk guard refuses it, the device strategy returns with an error.
 
 ### Ending
 
-The REPORT handler ignores anything that isn't about its order. When the order finishes, filled, cancelled or rejected, the strategy cancels its timer and returns. When the NEW is acknowledged, it arms the timer for `hold_us`. When the timer fires, it returns too, with the order still resting at the exchange: cancelling it is the host's job.
+The REPORT handler ignores anything that isn't about its order. When the order finishes, filled, cancelled or rejected, the device strategy cancels its timer and returns. When the NEW is acknowledged, it arms the timer for `hold_us`. When the timer fires, it returns too, with the order still resting at the exchange: cancelling it is the host's job.
 
 ## Changing Things
 

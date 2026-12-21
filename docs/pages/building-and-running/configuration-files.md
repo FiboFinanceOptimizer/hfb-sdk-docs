@@ -73,7 +73,7 @@ The whole session can also be written as a file, with a `profile infrastructure`
 To keep the password out of the file, `config set credentials_env NAME` reads it from the environment variable `NAME` instead, when the file is read. A file may use one or the other, not both.
 
 !!! note
-    In the file, `book` and `book|trade` are permissions, not choices for the strategy. Which instruments the strategy follows or trades is always chosen when it is run (see [Running a Strategy](../host-applications/fpga-control.md)).
+    In the file, `book` and `book|trade` are permissions, not choices for the device strategy. Which instruments the device strategy follows or trades is always chosen when it is run (see [Running a Strategy](../host-applications/fpga-control.md)).
 
 ### Reading a Session from a File
 
@@ -85,14 +85,14 @@ config.orderentry.address = "10.245.68.66";   // only for this run; the file isn
 app.configure(config);
 ```
 
-There is a second way: skip `configure()` and set `RuntimeOptions::config` to the file's path instead, so that `start()` reads it. The file must then contain `config set host_configured yes`. The two ways can't be mixed: an application that calls `configure()` and also sets `RuntimeOptions::config` makes `start()` throw.
+There is a second way: skip `configure()` and set `RuntimeOptions::config` to the file's path instead, so that `start()` reads it. The file must then contain `config set host_configured yes`. The two ways can't be mixed: a host application that calls `configure()` and also sets `RuntimeOptions::config` makes `start()` throw.
 
 ### What a Session File Can't Do
 
 The command language is older than the host application API, and not everything it accepts has a meaning for a host application. In particular:
 
-- commands that act on the card, like `download` (which loads a bitstream) and everything in a `[startup]` section, are checked but never run when a host application reads the file; the bitstream and the strategy always come from `RuntimeOptions`;
+- commands that act on the card, like `download` (which loads a bitstream) and everything in a `[startup]` section, are checked but never run when a host application reads the file; the bitstream and the device strategy always come from `RuntimeOptions`;
 - some older settings are accepted without having any effect;
 - there is no way to save an `ApplicationConfig` back to a file.
 
-Workers, their limits, and everything about running the strategy only exist in code.
+Workers, their limits, and everything about running the device strategy only exist in code.

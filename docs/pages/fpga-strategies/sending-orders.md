@@ -1,6 +1,6 @@
 # Sending Orders
 
-A strategy sends three kinds of order commands: NEW, MODIFY and CANCEL. Every command goes through the hardware risk guard before it can leave the FPGA, using the limits the host chose for the execution (see [Instruments](strategy.md#instruments)). Orders are always LIMIT orders, with one of three time-in-force values: DAY, IOC or FOK.
+A device strategy sends three kinds of order commands: NEW, MODIFY and CANCEL. Every command goes through the hardware risk guard before it can leave the FPGA, using the limits the host chose for the execution (see [Instruments](strategy.md#instruments)). Orders are always LIMIT orders, with one of three time-in-force values: DAY, IOC or FOK.
 
 Sending never blocks. Each call makes one attempt and returns a status code right away; the exchange's answer arrives later as a REPORT event.
 
@@ -32,7 +32,7 @@ typedef struct {
 } hfb_order_t;
 ```
 
-The fields a strategy normally works with are `side`, `opcode`, `price`, `quantity`, `client_id` and `timestamp`. `type` and `tif` are tipically set once, when the template is created.
+The fields a device strategy normally works with are `side`, `opcode`, `price`, `quantity`, `client_id` and `timestamp`. `type` and `tif` are tipically set once, when the template is created.
 
 ### Creating the Templates
 
@@ -57,7 +57,7 @@ int main(void)
 }
 ```
 
-Call it once for each instrument the strategy trades, in `main()`, before entering the event loop. It does not send anything. It returns `HFB_ACCEPTED` on success and `HFB_BAD_RECORD` if there is no instrument at that index. If it fails, there is no point in running the strategy, as no order on that instrument will be sent.
+Call it once for each instrument the device strategy trades, in `main()`, before entering the event loop. It does not send anything. It returns `HFB_ACCEPTED` on success and `HFB_BAD_RECORD` if there is no instrument at that index. If it fails, there is no point in running the device strategy, as no order on that instrument will be sent.
 
 ### Time-in-Force
 
@@ -69,7 +69,7 @@ The time-in-force says how long an order may wait at the exchange:
 
 An IOC or FOK order that doesn't fill, or the part of an IOC order that doesn't, comes back as a cancel report, sometimes without an acknowledgement before it.
 
-The value in the template applies to every order sent on that instrument. A strategy that mixes them, for example resting DAY orders on one side and taking liquidity with IOC orders on the other, changes it with the `HFB_ORDER_TIF` mask described below.
+The value in the template applies to every order sent on that instrument. A device strategy that mixes them, for example resting DAY orders on one side and taking liquidity with IOC orders on the other, changes it with the `HFB_ORDER_TIF` mask described below.
 
 ## Sending an Order
 
@@ -94,7 +94,7 @@ uint32_t hfb_order_send(uint32_t symbol,             /* instrument index */
 | `HFB_ORDER_TYPE`, `HFB_ORDER_TIF` | `type`, `tif` |
 | `HFB_ORDER_DYNAMIC` | all of `opcode`, `side`, `price`, `quantity`, `client_id`, `timestamp` |
 
-There are also masks for the fields filled in by the SDK, which a strategy has no reason to change.
+There are also masks for the fields filled in by the SDK, which a device strategy has no reason to change.
 
 The values are interpreted as follows:
 
@@ -125,7 +125,7 @@ update.timestamp = hfb_order_timestamp(event);
 uint32_t result = hfb_order_send(0, &update, HFB_ORDER_DYNAMIC);
 ```
 
-Write the mask as a constant expression, as above, whenever possible. `hfb_order_send()` is inlined, and with a constant mask the compiler only emits the work for the selected fields. A few common masks take an even shorter path through the hardware: `HFB_ORDER_PRICE` alone, `HFB_ORDER_OPERATION | HFB_ORDER_PRICE | HFB_ORDER_TIMESTAMP`, and `HFB_ORDER_PRICE | HFB_ORDER_CLIENT_ID | HFB_ORDER_TIMESTAMP`. The last one suits a strategy that sends one kind of order over and over, with everything else set once in the template.
+Write the mask as a constant expression, as above, whenever possible. `hfb_order_send()` is inlined, and with a constant mask the compiler only emits the work for the selected fields. A few common masks take an even shorter path through the hardware: `HFB_ORDER_PRICE` alone, `HFB_ORDER_OPERATION | HFB_ORDER_PRICE | HFB_ORDER_TIMESTAMP`, and `HFB_ORDER_PRICE | HFB_ORDER_CLIENT_ID | HFB_ORDER_TIMESTAMP`. The last one suits a device strategy that sends one kind of order over and over, with everything else set once in the template.
 
 The return value says what happened to the attempt:
 
@@ -192,7 +192,7 @@ static void on_report(const hfb_event_t *event)
 }
 ```
 
-Here `should_buy()` stands for the strategy's own decision logic.
+Here `should_buy()` stands for the device strategy's own decision logic.
 
 ## Modifying and Cancelling Orders
 
@@ -208,7 +208,7 @@ hfb_order_send(0, &update,
                HFB_ORDER_OPERATION | HFB_ORDER_PRICE | HFB_ORDER_TIMESTAMP);
 ```
 
-A CANCEL only needs the right ID and side. The risk guard does not apply the price, quantity or budget limits to cancels, so a strategy can always pull its resting orders, and the price and quantity left in the template do not matter:
+A CANCEL only needs the right ID and side. The risk guard does not apply the price, quantity or budget limits to cancels, so a device strategy can always pull its resting orders, and the price and quantity left in the template do not matter:
 
 ```c
 update.opcode    = HFB_CANCEL;
@@ -216,6 +216,6 @@ update.timestamp = hfb_order_timestamp(event);
 hfb_order_send(0, &update, HFB_ORDER_OPERATION | HFB_ORDER_TIMESTAMP);
 ```
 
-Keep in mind that there is one template per instrument, not one per order. If the strategy has more than one order open on the same instrument, the template holds whatever was sent last. Select `HFB_ORDER_CLIENT_ID`, `HFB_ORDER_SIDE` and `HFB_ORDER_QUANTITY` too, or simply use `HFB_ORDER_DYNAMIC`, so the command goes to the intended order.
+Keep in mind that there is one template per instrument, not one per order. If the device strategy has more than one order open on the same instrument, the template holds whatever was sent last. Select `HFB_ORDER_CLIENT_ID`, `HFB_ORDER_SIDE` and `HFB_ORDER_QUANTITY` too, or simply use `HFB_ORDER_DYNAMIC`, so the command goes to the intended order.
 
-An order is only modified or cancelled once its REPORT says so. Until then, the strategy should treat the order as still live at its old price.
+An order is only modified or cancelled once its REPORT says so. Until then, the device strategy should treat the order as still live at its old price.

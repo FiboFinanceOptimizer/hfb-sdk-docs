@@ -1,16 +1,16 @@
 # Building
 
-The two halves of an HFB system are built with two different tools: `strategy-build` for the strategy and `cpu-build` for the host application. Both are in the SDK's `bin/` directory.
+The two halves of an HFB system are built with two different tools: `strategy-build` for the device strategy and `cpu-build` for the host application. Both are in the SDK's `bin/` directory.
 
 ## Starting a New Strategy
 
-A strategy lives in its own directory, with its entry point in `strategy.c` (see [Writing a Strategy](../fpga-strategies/strategy.md)). To start from one of the SDK's example strategies instead of an empty file, copy it with `create-strategy`:
+A device strategy lives in its own directory, with its entry point in `strategy.c` (see [Writing a Strategy](../fpga-strategies/strategy.md)). To start from one of the SDK's example device strategies instead of an empty file, copy it with `create-strategy`:
 
 ```bash
 create-strategy my_strategy --template minimal_events
 ```
 
-The destination must not exist yet; nothing is ever overwritten. The available templates are the strategies in `fpga/examples`, described in the [Example Catalog](../examples/examples-catalog.md): `minimal_polling` (the default), `minimal_events`, `minimal_nic`, `quote`, `configured_quote`, `longshort_polling`, `longshort_events` and `lh_oe_probe`.
+The destination must not exist yet; nothing is ever overwritten. The available templates are the device strategies in `fpga/examples`, described in the [Example Catalog](../examples/examples-catalog.md): `minimal_polling` (the default), `minimal_events`, `minimal_nic`, `quote`, `configured_quote`, `longshort_polling`, `longshort_events` and `lh_oe_probe`.
 
 There is no equivalent for host applications. Copy one of the directories in `cpu/examples` instead.
 
@@ -28,17 +28,17 @@ HFB_SDK [6/6] Build concluido (1.3s)
 HFB_SDK package: /home/user/hfb/my_strategy/build/strategy.cfg
 ```
 
-This compiles every `.c` and `.S` file in the directory for the softcore CPU, with the SDK's own RISC-V toolchain, and writes the result to the strategy's `build/` directory. The last line shows the path of the built strategy's `strategy.cfg`, which is what the host application loads. The compiler treats warnings as errors.
+This compiles every `.c` and `.S` file in the directory for the softcore CPU, with the SDK's own RISC-V toolchain, and writes the result to the device strategy's `build/` directory. The last line shows the path of the built device strategy's `strategy.cfg`, which is what the host application loads. The compiler treats warnings as errors.
 
 `strategy-build` accepts a few options:
 
 | Option | Meaning |
 |---|---|
-| `-o DIR`, `--output DIR` | write the result to `DIR` instead of the strategy's `build/` directory |
+| `-o DIR`, `--output DIR` | write the result to `DIR` instead of the device strategy's `build/` directory |
 | `-D NAME[=VALUE]` | define a preprocessor macro, as with `gcc -D`; can be repeated |
 | `--validate-host` | add a step that checks the generated `strategy.cfg` with the SDK's host shell, offline and without touching the FPGA. It needs XRT, so it only works on the deployment machine |
 
-`-D` is a convenient way to try different values of constants in the strategy's code without editing it, provided they are wrapped in `#ifndef`:
+`-D` is a convenient way to try different values of constants in the device strategy's code without editing it, provided they are wrapped in `#ifndef`:
 
 ```c
 #ifndef ORDER_QTY
@@ -52,20 +52,20 @@ strategy-build my_strategy -D ORDER_QTY=2
 
 For values that change often, [execution parameters](../host-and-fpga/execution-parameters.md) avoid rebuilding altogether.
 
-A failed build removes the previous `strategy.cfg` from the output directory, so a stale strategy can't be loaded by mistake.
+A failed build removes the previous `strategy.cfg` from the output directory, so a stale device strategy can't be loaded by mistake.
 
 ### What the Build Produces
 
 | File | Contents |
 |---|---|
 | `strategy.cfg` | the file the host loads; it lists the other files below |
-| `imem.hex`, `dmem.hex` | the strategy's code and initial data, as loaded into the CPU's memories |
-| `runtime.layout` | where, in the strategy's data memory, the host writes what it fills in for each execution |
-| `sdk.contract` | the SDK release the strategy was built with |
+| `imem.hex`, `dmem.hex` | the device strategy's code and initial data, as loaded into the CPU's memories |
+| `runtime.layout` | where, in the device strategy's data memory, the host writes what it fills in for each execution |
+| `sdk.contract` | the SDK release the device strategy was built with |
 | `strategy.elf`, `strategy.map`, `strategy.dis` | the linked program, its memory map and its disassembly, for debugging |
 | `build.json`, `manifest.json` | details about the build |
 
-`strategy.cfg` is written in the same command language as the SDK's other configuration files (see [Configuration Files](configuration-files.md)). For a strategy configured by the host, it has nothing but the files above:
+`strategy.cfg` is written in the same command language as the SDK's other configuration files (see [Configuration Files](configuration-files.md)). For a device strategy configured by the host, it has nothing but the files above:
 
 ```text
 config set version 1
@@ -80,7 +80,7 @@ config set report_vector 0
 
 `host_configured yes` is what `HFB_HOST_CONFIGURED()` turns into: it tells the host that everything about the session will come from the host application.
 
-`runtime.layout` is a small table of named regions of the strategy's data memory, each with its position and size. Among them are the regions for `hfb_config`, the instrument tables, the parameters the strategy declared with `HFB_EXECUTION_PARAMETERS()`, and the place where the host writes the parameters it sends. Their addresses change from one build to the next, which is why the host reads them from this file rather than assuming them.
+`runtime.layout` is a small table of named regions of the device strategy's data memory, each with its position and size. Among them are the regions for `hfb_config`, the instrument tables, the parameters the device strategy declared with `HFB_EXECUTION_PARAMETERS()`, and the place where the host writes the parameters it sends. Their addresses change from one build to the next, which is why the host reads them from this file rather than assuming them.
 
 ## Building a Host Application
 
@@ -94,4 +94,4 @@ CPU application: /home/user/hfb/my_application/build/application
 
 This compiles every `.cpp` file in the directory with the machine's `g++` (`--cxx` selects another compiler), as C++14, with warnings treated as errors, and links it against `libhfb.so`. The result is `build/application`, along with its `sdk.contract`. Linking needs XRT installed, since `libhfb.so` depends on it.
 
-The application is only built, not run. To run it, see [Running](running.md).
+The host application is only built, not run. To run it, see [Running](running.md).

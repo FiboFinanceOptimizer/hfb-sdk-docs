@@ -2,7 +2,7 @@
 
 ## Application Session
 
-A "session" is everything that stays the same while the application runs, including how the card is connected to the network, which market data channels it listens to, how it reaches the exchange, which instruments it may trade, and the limits no order may exceed. It is described by an instance of  `hfb::ApplicationConfig`, which has one member for each of these:
+A "session" is everything that stays the same while the host application runs, including how the card is connected to the network, which market data channels it listens to, how it reaches the exchange, which instruments it may trade, and the limits no order may exceed. It is described by an instance of  `hfb::ApplicationConfig`, which has one member for each of these:
 
 ```cpp
 struct ApplicationConfig {
@@ -21,7 +21,7 @@ The following sections go through each member. The values in the examples descri
 
 ### Network
 
-The network settings describe the card's own network ports: their IP addresses, netmask and gateway. They belong to the machine rather than to any one application, so they are normally kept in a shared file, `config/hfb.cfg` in the SDK's directory, and read with `hfb::load_network_config()`:
+The network settings describe the card's own network ports: their IP addresses, netmask and gateway. They belong to the machine rather than to any one host application, so they are normally kept in a shared file, `config/hfb.cfg` in the SDK's directory, and read with `hfb::load_network_config()`:
 
 ```cpp
 hfb::ApplicationConfig config;
@@ -81,7 +81,7 @@ config.marketdata[78] = channel;
 
 The definition and snapshot feeds always arrive on one of the host's network interfaces, named as the operating system names them (`lo`, `eno1` and so on). The incremental feed is the one that matters for speed. With the interface `fpga:0`, it goes straight into the card, which keeps its books up to date from it; up to four channels can be received this way. It can also arrive on a host interface instead, in which case only the host sees it.
 
-A strategy running on the FPGA can only follow the books of instruments whose incremental feed arrives on `fpga:0`. Channels received by the host are useful for instruments the host application only watches.
+A device strategy running on the FPGA can only follow the books of instruments whose incremental feed arrives on `fpga:0`. Channels received by the host are useful for instruments the host application only watches.
 
 Channels can also be added outside the configuration, with `app.add_market_channel(id, channel)`, as long as it's before `start()`. A channel added this way must not conflict with one of the same number in the configuration.
 
@@ -124,7 +124,7 @@ Keep the password out of the source code. The SDK's examples read it from the `H
 
 #### Reconnection
 
-If the connection to the exchange drops, the application normally stops trading and reports a fault. It can instead try to reconnect by itself, but only when that is known to be safe, i.e. the strategy isn't running, every position is zero, and no order is open or waiting for an answer. Reconnecting then picks up the same session where it left off. It never resends an order.
+If the connection to the exchange drops, the host application normally stops trading and reports a fault. It can instead try to reconnect by itself, but only when that is known to be safe, i.e. the device strategy isn't running, every position is zero, and no order is open or waiting for an answer. Reconnecting then picks up the same session where it left off. It never resends an order.
 
 Reconnection is off by default. To turn it on, set the number of attempts (up to 10) and the wait between them (10 to 60000 ms):
 
@@ -133,7 +133,7 @@ config.orderentry.reconnect_attempts   = 3;
 config.orderentry.reconnect_backoff_ms = 500;
 ```
 
-In any other situation, a dropped connection still requires someone to compare the application's view of its orders and positions with the exchange's before trading again.
+In any other situation, a dropped connection still requires someone to compare the host application's view of its orders and positions with the exchange's before trading again.
 
 ### Instruments
 
@@ -143,7 +143,7 @@ In any other situation, a dropped connection still requires someone to compare t
 config.instruments = {{"DOLV26", true}, {"WDOV26", true}, {"INDV26", false}};
 ```
 
-Instruments are named by symbol only. The application finds each one in the definition feeds when it starts, and learns its security ID, tick and market segment from there. Instruments with `false` can be watched but never traded, by the host or by the device strategy.
+Instruments are named by symbol only. The host application finds each one in the definition feeds when it starts, and learns its security ID, tick and market segment from there. Instruments with `false` can be watched but never traded, by the host or by the device strategy.
 
 This list doesn't say anything about which instruments the device strategy works with; those are chosen separately, every time the device strategy runs (see [Running a Strategy](fpga-control.md)), but they have to be in this list, and they have to be tradable marked as tradable in `config.instruments` to be tradable in the device strategy.
 
@@ -163,7 +163,7 @@ All five are mandatory, and they must be consistent: `min_price` must be positiv
 
 ### Runtime
 
-`runtime` has a few settings that change how the application itself behaves. Most can be left at their defaults; the ones you are most likely to change are:
+`runtime` has a few settings that change how the host application itself behaves. Most can be left at their defaults; the ones you are most likely to change are:
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -184,12 +184,12 @@ runtime.strategy = "my_strategy/build/strategy.cfg";        // the built strateg
 app.start(runtime);
 ```
 
-`device_index` is the card's index as XRT numbers it. `strategy` is the `strategy.cfg` file written when the strategy was built (see [Building](../building-and-running/building.md)). Every application loads a strategy, even one that never runs it.
+`device_index` is the card's index as XRT numbers it. `strategy` is the `strategy.cfg` file written when the device strategy was built (see [Building](../building-and-running/building.md)). Every host application loads a device strategy, even one that never runs it.
 
-`start()` needs at least one worker to exist, and every callback has to be registered before it is called. It loads the bitstream, sets up the card's network, loads the strategy, starts listening to the market data and connects to the exchange. If any of that fails, it throws. When it returns, the connection and the market data are not ready yet; they become ready in the background, and the workers find out about it as they go.
+`start()` needs at least one worker to exist, and every callback has to be registered before it is called. It loads the bitstream, sets up the card's network, loads the device strategy, starts listening to the market data and connects to the exchange. If any of that fails, it throws. When it returns, the connection and the market data are not ready yet; they become ready in the background, and the workers find out about it as they go.
 
 !!! note
-    The strategy is loaded, but not run. Running it is something the application asks for explicitly, later; see [Running a Strategy](fpga-control.md).
+    The device strategy is loaded, but not run. Running it is something the host application asks for explicitly, later; see [Running a Strategy](fpga-control.md).
 
 ## Waiting and Stopping
 
@@ -202,9 +202,9 @@ while (!finished && app.fault().empty())
 const bool clean = app.stop();
 ```
 
-`stop()` stops admitting orders, waits for the callbacks to finish, and releases the card. It can be called more than once. It returns `false` when the application couldn't shut down cleanly, for example because the card didn't stop in time; in that case the card needs to be reset, and the orders and positions checked against the exchange's, before it's used again.
+`stop()` stops admitting orders, waits for the callbacks to finish, and releases the card. It can be called more than once. It returns `false` when the host application couldn't shut down cleanly, for example because the card didn't stop in time; in that case the card needs to be reset, and the orders and positions checked against the exchange's, before it's used again.
 
-`stop()` doesn't cancel any order or close any position. If the application wants that, it has to do it itself before stopping.
+`stop()` doesn't cancel any order or close any position. If the host application wants that, it has to do it itself before stopping.
 
 A few rules keep this safe:
 
@@ -214,7 +214,7 @@ A few rules keep this safe:
 
 ## Market Information
 
-Once the application is running, it can be asked about any instrument of the session:
+Once the host application is running, it can be asked about any instrument of the session:
 
 - `app.instrument(symbol, out)` fills an `hfb::Instrument` with what the definition feed said about it (`security_id`, `tick`, `segment`) and whether it can be traded (`trade`). It returns `false` until the instrument has been found.
 - `app.book(symbol, out)` copies the latest state of its book into an `hfb::BookView` (see [Workers](workers.md#books)). It returns `false` if there is no book yet.

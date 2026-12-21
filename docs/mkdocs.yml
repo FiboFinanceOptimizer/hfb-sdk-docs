@@ -54,7 +54,7 @@ nav:
     - Introduction: host-applications/intro.md
     - Host Application Setup: host-applications/setup.md
     - Workers: host-applications/workers.md
-    - Running a Strategy: host-applications/fpga-control.md
+    - Running a Device Strategy: host-applications/fpga-control.md
   - Host and FPGA Together:
     - Execution Parameters: host-and-fpga/execution-parameters.md
     - What Has to Match: host-and-fpga/contract.md

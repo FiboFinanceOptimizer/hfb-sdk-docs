@@ -9,7 +9,7 @@ This page lists everything in the two APIs, with a pointer to where each item is
 | Name | Purpose | See |
 |---|---|---|
 | `HFB_HOST_CONFIGURED()` | the session is configured by the host; required once | [Writing a Strategy](../fpga-strategies/strategy.md#host-configuration) |
-| `HFB_EXECUTION_PARAMETERS(schema, type)` | declares the parameters the strategy expects | [Execution Parameters](../host-and-fpga/execution-parameters.md#in-the-strategy) |
+| `HFB_EXECUTION_PARAMETERS(schema, type)` | declares the parameters the device strategy expects | [Execution Parameters](../host-and-fpga/execution-parameters.md#in-the-strategy) |
 | `HFB_STRATEGY_CONFIG({...})` | legacy compiled configuration | [Legacy](configuration.md) |
 
 ### Events
@@ -67,7 +67,7 @@ This page lists everything in the two APIs, with a pointer to where each item is
 |---|---|---|
 | `hfb::load_network_config(path)` | read the network settings from a file | [Network](../host-applications/setup.md#network) |
 | `hfb::load_config(path)` | read a whole session from a file | [Configuration Files](../building-and-running/configuration-files.md#reading-a-session-from-a-file) |
-| `hfb::fpga_state_name(state)` | a printable name for a strategy state | [States](../host-applications/fpga-control.md#states) |
+| `hfb::fpga_state_name(state)` | a printable name for a device strategy state | [States](../host-applications/fpga-control.md#states) |
 
 ### `hfb::Application`
 
@@ -76,7 +76,7 @@ This page lists everything in the two APIs, with a pointer to where each item is
 | `configure(config)` | set the session | [The Session](../host-applications/setup.md#application-session) |
 | `create_cpu_worker(options)` | create a worker | [Workers](../host-applications/workers.md) |
 | `add_market_channel(id, channel)` | add a market data channel before starting | [Market Data](../host-applications/setup.md#market-data) |
-| `start(options)`, `stop()`, `fault()` | run the application | [Starting](../host-applications/setup.md#starting), [Waiting and Stopping](../host-applications/setup.md#waiting-and-stopping) |
+| `start(options)`, `stop()`, `fault()` | run the host application | [Starting](../host-applications/setup.md#starting), [Waiting and Stopping](../host-applications/setup.md#waiting-and-stopping) |
 | `instrument()`, `book()`, `market_ready()` | ask about an instrument | [Market Information](../host-applications/setup.md#market-information) |
 | `cpu_now()` | the host's clock, in nanoseconds | [Market Information](../host-applications/setup.md#market-information) |
 
@@ -87,7 +87,7 @@ This page lists everything in the two APIs, with a pointer to where each item is
 | `on_book()`, `on_report()`, `on_timer()`, `on_fpga()` | register callbacks | [Callbacks](../host-applications/workers.md#callbacks) |
 | `schedule_after()`, `schedule_every()`, `cancel_timer()` | timers | [Timers](../host-applications/workers.md#timers) |
 | `send_order()`, `modify_order()`, `cancel_order()` | the host's own orders | [Sending Orders](../host-applications/workers.md#sending-orders) |
-| `fpga_configure()`, `fpga_start()`, `fpga_pause()`, `fpga_status()` | run the strategy | [Running a Strategy](../host-applications/fpga-control.md) |
+| `fpga_configure()`, `fpga_start()`, `fpga_pause()`, `fpga_status()` | run the device strategy | [Running a Strategy](../host-applications/fpga-control.md) |
 | `metrics()` | the worker's counters | [Metrics](../host-applications/workers.md#metrics) |
 
 ### Types

@@ -2,26 +2,26 @@
 
 ## Running a Host Application
 
-Host applications are run through `cpu-run`, followed by the application and its own arguments:
+Host applications are run through `cpu-run`, followed by the host application and its own arguments:
 
 ```bash
 cpu-run my_application/build/application 0 my_strategy/build/strategy.cfg
 ```
 
-`cpu-run` checks that the machine matches what the SDK expects (operating system, XRT version and the SDK's files), and that the application was built with this release of the SDK. It then sets up the libraries the application needs and runs it from the working directory: `HFB_WORKDIR` if it is set, or the SDK's own directory otherwise (see [Installation](../getting-started/installation.md#working-directory)). Relative paths given to the application, like the strategy above, are relative to that directory.
+`cpu-run` checks that the machine matches what the SDK expects (operating system, XRT version and the SDK's files), and that the host application was built with this release of the SDK. It then sets up the libraries the host application needs and runs it from the working directory: `HFB_WORKDIR` if it is set, or the SDK's own directory otherwise (see [Installation](../getting-started/installation.md#working-directory)). Relative paths given to the host application, like the device strategy above, are relative to that directory.
 
-What arguments the application takes is up to the application. The SDK's examples all take the index of the FPGA card first, then the path to the built strategy's `strategy.cfg`.
+What arguments the host application takes is up to the host application. The SDK's examples all take the index of the FPGA card first, then the path to the built device strategy's `strategy.cfg`.
 
 !!! note
-    Only one program can use the card at a time. Don't run two applications, or an application and the SDK's shell, on the same card.
+    Only one program can use the card at a time. Don't run two host applications, or a host application and the SDK's shell, on the same card.
 
-While it runs, the application writes three log files in its log directory, `logs/` under the working directory unless the session says otherwise (see [Runtime](../host-applications/setup.md#runtime)):
+While it runs, the host application writes three log files in its log directory, `logs/` under the working directory unless the session says otherwise (see [Runtime](../host-applications/setup.md#runtime)):
 
 | File | Contents |
 |---|---|
-| `aat.log` | the host's own events: the session, the market data, and every state the strategy goes through |
+| `aat.log` | the host's own events: the session, the market data, and every state the device strategy goes through |
 | `orderentry.log` | every message sent to and received from the exchange |
-| `strategy.log` | the strategy's messages, printed with `hfb_printf()` (see [Telemetry](../fpga-strategies/telemetry.md)) |
+| `strategy.log` | the device strategy's messages, printed with `hfb_printf()` (see [Telemetry](../fpga-strategies/telemetry.md)) |
 
 ## The Exchange Simulator
 
@@ -31,7 +31,7 @@ The SDK comes with an Order Entry simulator, `simulator/order-entry-sim`, which 
 order-entry-sim market-data.b3.json
 ```
 
-The file has two parts. `server` is the address, port and network interface the simulator listens on; the host application's Order Entry settings must point to it (see [Order Entry](../host-applications/setup.md#order-entry)). `channels` lists the same market data channels the application uses, with the address, port and interface of each feed. The simulator listens to their definition feeds to learn which instruments exist; it doesn't publish market data itself, so the market data has to come from elsewhere, for example a replay of recorded traffic.
+The file has two parts. `server` is the address, port and network interface the simulator listens on; the host application's Order Entry settings must point to it (see [Order Entry](../host-applications/setup.md#order-entry)). `channels` lists the same market data channels the host application uses, with the address, port and interface of each feed. The simulator listens to their definition feeds to learn which instruments exist; it doesn't publish market data itself, so the market data has to come from elsewhere, for example a replay of recorded traffic.
 
 The sessions the simulator accepts, with their passwords, are in `users.json`, which it reads from the directory it runs in. The one that comes with the SDK accepts session 1 with the password `12345`. The simulator's log goes to `hfboesim.log`, in the same directory.
 
@@ -43,10 +43,10 @@ Most problems show up in one of three places: an exception from `start()`, a `Re
 
 | Message | What it means |
 |---|---|
-| `CPU application belongs to a different SDK; rebuild with bin/cpu-build` | the application was built with another release of the SDK |
-| `Pacote pertence a outro HFB_SDK ou nao possui sdk.contract` | the strategy was built with another release of the SDK; rebuild it |
-| `Recompile firmware with HFB_HOST_CONFIGURED()` | the strategy declares its own configuration; see [Legacy: Compiled Configuration](../reference/configuration.md) |
-| `HFB input file missing` | the bitstream or the strategy given to `start()` doesn't exist; remember that relative paths are relative to the working directory |
+| `CPU application belongs to a different SDK; rebuild with bin/cpu-build` | the host application was built with another release of the SDK |
+| `Pacote pertence a outro HFB_SDK ou nao possui sdk.contract` | the device strategy was built with another release of the SDK; rebuild it |
+| `Recompile firmware with HFB_HOST_CONFIGURED()` | the device strategy declares its own configuration; see [Legacy: Compiled Configuration](../reference/configuration.md) |
+| `HFB input file missing` | the bitstream or the device strategy given to `start()` doesn't exist; remember that relative paths are relative to the working directory |
 | `create a CPU worker before start` | `start()` was called before any worker was created |
 | `Use ApplicationConfig or RuntimeOptions.config, not both` | the session was configured twice; see [Configuration Files](configuration-files.md#reading-a-session-from-a-file) |
 | `HFB device index unavailable` | there is no FPGA card with that index |
@@ -55,8 +55,8 @@ Most problems show up in one of three places: an exception from `start()`, a `Re
 | `FPGA book requires incremental fpga:0` | an instrument with `FpgaBook` gets its incremental feed on a host interface |
 | `positions not flat`, `orders not resolved` | the host still has a position or open orders; close them before the next execution |
 | `invalid or changed FPGA session reservation` | the command budget is too large, or differs from the one used for earlier executions |
-| `firmware lacks declared parameter schema; recompile` | parameters were sent to a strategy that doesn't declare any |
-| `parameter schema/size differs from loaded firmware contract` | the parameters' schema or size isn't the one the strategy declares |
+| `firmware lacks declared parameter schema; recompile` | parameters were sent to a device strategy that doesn't declare any |
+| `parameter schema/size differs from loaded firmware contract` | the parameters' schema or size isn't the one the device strategy declares |
 | `CPU snapshot requires fresh FH/DMA counter origin; use NIC or reset` | `FpgaSnapshotSource::Cpu` isn't possible right now; use `Nic` |
-| `pause the current execution before configuring` | the strategy is still running |
-| `executor belongs to another worker` | only the worker that configured the strategy can start or pause it |
+| `pause the current execution before configuring` | the device strategy is still running |
+| `executor belongs to another worker` | only the worker that configured the device strategy can start or pause it |

@@ -2,7 +2,7 @@
 
 This page runs one of the SDK's examples from start to finish against the exchange simulator, to check that everything is in place before writing anything of your own. It doesn't explain how the example works; that is what the rest of the guide is for, and the example itself is taken apart in [Walkthrough: configured_quote](../examples/example-configured-quote.md).
 
-The example, `configured_quote`, has both halves of an HFB system. The host application waits for a valid book, sends the strategy a handful of parameters (side, quantity, how far from the best price to quote, and so on), and starts it. The strategy places a single passive order, waits a moment after the exchange acknowledges it, and then hands control back to the host, which cancels the order if it's still open.
+The example, `configured_quote`, has both halves of an HFB system. The host application waits for a valid book, sends the device strategy a handful of parameters (side, quantity, how far from the best price to quote, and so on), and starts it. The device strategy places a single passive order, waits a moment after the exchange acknowledges it, and then hands control back to the host, which cancels the order if it's still open.
 
 !!! warning
     Only run the examples against a simulated exchange. They are meant to show how the SDK works, not to trade.
@@ -21,7 +21,7 @@ The machine's network settings (the IP addresses, netmask and gateway of the car
 
 ## 2. Copy the Example
 
-The installed SDK is read-only, so work on copies. The strategy is copied with `create-strategy`, the host application with a plain copy:
+The installed SDK is read-only, so work on copies. The device strategy is copied with `create-strategy`, the host application with a plain copy:
 
 ```bash
 create-strategy quote_fpga --template configured_quote
@@ -37,7 +37,7 @@ strategy-build quote_fpga
 cpu-build quote_cpu
 ```
 
-`strategy-build` compiles the strategy and writes `quote_fpga/build/strategy.cfg`, the file that tells the host how to load it. `cpu-build` compiles the host application into `quote_cpu/build/application`. Both are described in [Building](../building-and-running/building.md).
+`strategy-build` compiles the device strategy and writes `quote_fpga/build/strategy.cfg`, the file that tells the host how to load it. `cpu-build` compiles the host application into `quote_cpu/build/application`. Both are described in [Building](../building-and-running/building.md).
 
 The example has an offline self-test, which checks the parameters it would send without touching the card:
 
@@ -70,11 +70,11 @@ cpu-run quote_cpu/build/application 0 quote_fpga/build/strategy.cfg \
     --offset-ticks 1 --side buy --hold-us 100000
 ```
 
-The `0` is the index of the FPGA card. The paths are relative to `HFB_WORKDIR`, which is where `cpu-run` runs the application.
+The `0` is the index of the FPGA card. The paths are relative to `HFB_WORKDIR`, which is where `cpu-run` runs the host application.
 
-As it runs, the application prints each state the strategy goes through: `preparing` and `waiting_snapshot` while the host sets the strategy up, `prepared` once it is ready, `running` when it starts, and finally `draining` and `paused` once the strategy has handed control back. In between, it prints the reports for the order the strategy sent. The strategy also writes the parameters it received to `logs/strategy.log`.
+As it runs, the host application prints each state the device strategy goes through: `preparing` and `waiting_snapshot` while the host sets the device strategy up, `prepared` once it is ready, `running` when it starts, and finally `draining` and `paused` once the device strategy has handed control back. In between, it prints the reports for the order the device strategy sent. The device strategy also writes the parameters it received to `logs/strategy.log`.
 
-If the Order Entry session isn't up yet when the book becomes valid, the application prints `Waiting for OE session/runtime readiness...` and tries again every 100 ms. If nothing happens for 20 seconds after the strategy starts, the application pauses it anyway. Press Ctrl+C to stop it at any point.
+If the Order Entry session isn't up yet when the book becomes valid, the host application prints `Waiting for OE session/runtime readiness...` and tries again every 100 ms. If nothing happens for 20 seconds after the device strategy starts, the host application pauses it anyway. Press Ctrl+C to stop it at any point.
 
 !!! note
     Only one program can use the card at a time. Don't run a host application while another one, or the SDK's shell, is using the same card.

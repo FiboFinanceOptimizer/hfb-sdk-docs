@@ -9,9 +9,9 @@ The SDK targets one specific setup, and the tools check for it before doing anyt
 - XRT 2.13 installed in `/opt/xilinx/xrt` (the SDK needs that version, not just any XRT);
 - `g++`, to build host applications.
 
-Strategies are compiled with a RISC-V toolchain that ships inside the SDK, so nothing else is needed for them. Vitis and Vivado are not needed either.
+Device strategies are compiled with a RISC-V toolchain that ships inside the SDK, so nothing else is needed for them. Vitis and Vivado are not needed either.
 
-Building a strategy works on any machine. Building and running a host application needs XRT, since `libhfb.so` depends on it, so in practice host applications are built on the machine with the card.
+Building a device strategy works on any machine. Building and running a host application needs XRT, since `libhfb.so` depends on it, so in practice host applications are built on the machine with the card.
 
 ## Installing the SDK
 
@@ -63,7 +63,7 @@ The SDK distribution contains the following directories:
 
 | Path | Contents |
 |---|---|
-| `fpga/include` | headers for strategies: `hfb.h` and `hfb_host.h` |
+| `fpga/include` | headers for device strategies: `hfb.h` and `hfb_host.h` |
 | `fpga/examples` | example device strategies, one directory each |
 | `fpga/hardware` | the *bitstream*, `hfb.xclbin`: the hardware design that is loaded onto the FPGA card |
 | `cpu/include`, `cpu/lib` | the host application API: `hfb.h` and `libhfb.so` |
@@ -81,7 +81,7 @@ The SDK distribution contains the following directories:
 ./scripts/check-environment
 ```
 
-It checks the compiler, the hardware interface versions the SDK was built for, the integrity of its files and, on the deployment machine, the installed XRT. `--compiler-only` leaves XRT out, for machines that only build strategies, and `--verify` checks the hash of every file instead of only the main ones:
+It checks the compiler, the hardware interface versions the SDK was built for, the integrity of its files and, on the deployment machine, the installed XRT. `--compiler-only` leaves XRT out, for machines that only build device strategies, and `--verify` checks the hash of every file instead of only the main ones:
 
 ```console
 $ ./scripts/check-environment --compiler-only
@@ -92,4 +92,4 @@ XRT/device not checked
 With `--device` followed by a card index, it also reads the card's platform, without loading anything onto it.
 
 !!! note
-    Everything in the SDK belongs to the same release: the headers, the libraries, the tools, the strategy runtime and the bitstream. Strategies and host applications built with one release are refused by another, so rebuild both after updating the SDK.
+    Everything in the SDK belongs to the same release: the headers, the libraries, the tools, the device strategy runtime and the bitstream. Device strategies and host applications built with one release are refused by another, so rebuild both after updating the SDK.

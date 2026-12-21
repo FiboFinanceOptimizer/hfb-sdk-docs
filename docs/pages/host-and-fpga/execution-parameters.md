@@ -1,12 +1,12 @@
 # Execution Parameters
 
-A strategy's own parameters, such as order sizes, thresholds or how long to wait for something, can be constants in its source. Changing one then means rebuilding the strategy. *Execution parameters* are the alternative: the host application sends them at the start of every execution, so they can change from one execution to the next without rebuilding anything.
+A device strategy's own parameters, such as order sizes, thresholds or how long to wait for something, can be constants in its source. Changing one then means rebuilding the device strategy. *Execution parameters* are the alternative: the host application sends them at the start of every execution, so they can change from one execution to the next without rebuilding anything.
 
-They are a small block of bytes, at most 128, whose meaning is entirely up to you. The SDK only carries them from the host to the strategy, and makes sure both sides agree on what they are.
+They are a small block of bytes, at most 128, whose meaning is entirely up to you. The SDK only carries them from the host to the device strategy, and makes sure both sides agree on what they are.
 
 ## Defining the Parameters
 
-Both programs need the same definition of the parameters, so it's best kept in one header that both include. It has to be valid C, for the strategy, and valid C++, for the host:
+Both programs need the same definition of the parameters, so it's best kept in one header that both include. It has to be valid C, for the device strategy, and valid C++, for the host:
 
 ```c
 #ifndef QUOTE_PARAMS_H
@@ -32,7 +32,7 @@ _Static_assert(sizeof(quote_params_t) == 20, "parameter layout");
 #endif
 ```
 
-Two things identify a set of parameters: a *schema*, which is any positive 32-bit number you choose, and the size of the block. The host and the strategy must agree on both, or the execution doesn't start. The schema is what tells two versions of the parameters apart. Whenever the fields or their meaning change, give the parameters a new schema, so that a host application and a strategy built from different versions of the header can't run together by mistake.
+Two things identify a set of parameters: a *schema*, which is any positive 32-bit number you choose, and the size of the block. The host and the device strategy must agree on both, or the execution doesn't start. The schema is what tells two versions of the parameters apart. Whenever the fields or their meaning change, give the parameters a new schema, so that a host application and a device strategy built from different versions of the header can't run together by mistake.
 
 The parameters cross from a 64-bit x86 machine to a 32-bit RISC-V CPU, so their layout must be the same on both. Stick to fixed-width integers (`uint32_t`, `int64_t` and so on), with no pointers, `size_t`, `bool`, floating point or strings. The size check above catches the common mistake of a compiler adding padding on one side but not the other.
 
@@ -47,7 +47,7 @@ my_strategy/
 
 ## In the Strategy
 
-The strategy declares which parameters it expects with `HFB_EXECUTION_PARAMETERS()`, from `hfb.h`, once, outside any function:
+The device strategy declares which parameters it expects with `HFB_EXECUTION_PARAMETERS()`, from `hfb.h`, once, outside any function:
 
 ```c
 #include "hfb.h"
@@ -58,15 +58,15 @@ HFB_HOST_CONFIGURED();
 HFB_EXECUTION_PARAMETERS(QUOTE_PARAMETER_SCHEMA, quote_params_t);
 ```
 
-It takes the schema and the type, works out the size, and records both in the built strategy, where the host finds them. The build fails if the type is larger than 128 bytes or the schema is zero.
+It takes the schema and the type, works out the size, and records both in the built device strategy, where the host finds them. The build fails if the type is larger than 128 bytes or the schema is zero.
 
-The parameters are read with `hfb_execution_read()`, which copies them into a variable of the strategy's:
+The parameters are read with `hfb_execution_read()`, which copies them into a variable of the device strategy's:
 
 ```c
 int hfb_execution_read(void *out, uint32_t bytes, uint32_t schema);
 ```
 
-It returns 1 when it copied the parameters, and 0 when there are none, or when their schema or size isn't what the strategy asked for. Read them once, at the start of `main()`, and keep them in a global; they don't change while the execution runs. Then check that the values make sense before using them, even though the host is expected to have checked them already:
+It returns 1 when it copied the parameters, and 0 when there are none, or when their schema or size isn't what the device strategy asked for. Read them once, at the start of `main()`, and keep them in a global; they don't change while the execution runs. Then check that the values make sense before using them, even though the host is expected to have checked them already:
 
 ```c
 static quote_params_t parameters;
@@ -80,7 +80,7 @@ int main(void)
 }
 ```
 
-`hfb_execution_generation()` returns the number of the current execution, the same one that makes up the upper half of the strategy's client IDs (see [Sending Orders](../fpga-strategies/sending-orders.md#sending-an-order)). Printing it along with the parameters, once at startup, makes the strategy's log easy to match with what the host sent.
+`hfb_execution_generation()` returns the number of the current execution, the same one that makes up the upper half of the device strategy's client IDs (see [Sending Orders](../fpga-strategies/sending-orders.md#sending-an-order)). Printing it along with the parameters, once at startup, makes the device strategy's log easy to match with what the host sent.
 
 ## In the Host Application
 
@@ -100,7 +100,7 @@ encode(params, execution.parameters.bytes.data());
 worker->fpga_configure(execution);
 ```
 
-The bytes are copied into the strategy's memory as they are, and the RISC-V CPU reads them as little-endian. The host is little-endian too, so copying the struct with `memcpy` would work, but writing each field out explicitly keeps working if the struct ever changes in a way that would make a plain copy wrong:
+The bytes are copied into the device strategy's memory as they are, and the RISC-V CPU reads them as little-endian. The host is little-endian too, so copying the struct with `memcpy` would work, but writing each field out explicitly keeps working if the struct ever changes in a way that would make a plain copy wrong:
 
 ```cpp
 static void encode(const quote_params_t &p, uint8_t *out)
@@ -115,14 +115,14 @@ static void encode(const quote_params_t &p, uint8_t *out)
 
 ## When They Don't Match
 
-Before it prepares an execution, the host compares the schema and the size it was given with the ones the strategy declared. A strategy that declares no parameters counts as schema 0 and size 0, and so does a configuration without any. If the two don't match exactly, the configuration is rejected, and the status's `reason` says why. In particular:
+Before it prepares an execution, the host compares the schema and the size it was given with the ones the device strategy declared. A device strategy that declares no parameters counts as schema 0 and size 0, and so does a configuration without any. If the two don't match exactly, the configuration is rejected, and the status's `reason` says why. In particular:
 
-- a strategy that declares parameters can't be run without them;
-- parameters can't be sent to a strategy that doesn't declare any;
-- a host application and a strategy built with different versions of the parameters, and so different schemas, can't run together.
+- a device strategy that declares parameters can't be run without them;
+- parameters can't be sent to a device strategy that doesn't declare any;
+- a host application and a device strategy built with different versions of the parameters, and so different schemas, can't run together.
 
 ## What Parameters Can't Do
 
-Parameters only reach the strategy's own logic. They don't change the risk limits, which come from the session and the worker (see [Running a Strategy](../host-applications/fpga-control.md#risk-limits)), and the hardware enforces those whatever the parameters say. Making a strategy accept larger orders takes larger limits on the host side, not larger parameters.
+Parameters only reach the device strategy's own logic. They don't change the risk limits, which come from the session and the worker (see [Running a Strategy](../host-applications/fpga-control.md#risk-limits)), and the hardware enforces those whatever the parameters say. Making a device strategy accept larger orders takes larger limits on the host side, not larger parameters.
 
 Changing which parameters exist, or what they mean, takes a new schema and rebuilding both programs.

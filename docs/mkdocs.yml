@@ -57,7 +57,6 @@ nav:
     - Running a Device Strategy: host-applications/fpga-control.md
   - Host and FPGA Together:
     - Execution Parameters: host-and-fpga/execution-parameters.md
-    - What Has to Match: host-and-fpga/contract.md
   - Building and Running:
     - Building: building-and-running/building.md
     - Running: building-and-running/running.md

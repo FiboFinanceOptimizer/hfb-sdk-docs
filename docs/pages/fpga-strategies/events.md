@@ -1,11 +1,10 @@
 # Events
 
-<!-- todo: find proper place / wording for this -->
-The previous section described what the host needs to know before the strategy runs. This section begins to explain how to write the section of source code that describes the actual strategy logic, which will run on the softcore CPU.
+This section explains how a device strategy's logic receives the events it reacts to.
 
-When writing the strategy logic, we'll make heavy use of the event type constants, data structures, and functions defined in the `sdk/include/hfb.h` header. Include it with `#include "hfb.h"`.
+When writing the device strategy logic, we'll make heavy use of the event type constants, data structures, and functions defined in the `fpga/include/hfb.h` header. Include it with `#include "hfb.h"`.
 
-An *event* is the unit of work delivered to a strategy, of which there are three types, identified by constants in `hfb.h`:
+An *event* is the unit of work delivered to a device strategy, of which there are three types, identified by constants in `hfb.h`:
 
 - `HFB_BOOK` (0): an order book update;
 - `HFB_REPORT` (1): an Order Entry response;
@@ -15,7 +14,7 @@ Events are not delivered from an unbounded stream. Behind the delivery API there
 
 - **BOOK** updates are coalesced per instrument: only the most recent pending book of each instrument survives, and a newer book overwrites an older one.
 - **REPORT** is held in an ordered FIFO. Reports are never coalesced, and they are delivered in the order the Order Entry session produced them.
-- **TIMER** is one-shot. It is queued like the others and expires once.
+- **TIMER** is a one-shot message delivered upon expiration.
 
 Every event is described by an `hfb_event_t`:
 
@@ -70,13 +69,13 @@ It is important to keep in mind that, when using the callback structure, the run
 
 Regarding the contents of the handlers themselves, a handler must do bounded work and return as quickly as possible. Remember: the softcore CPU is single core and single thread, and callbacks are ordinary C calls, not interrupts. While a handler runs, no other event can be delivered.
 
-To exit, a handler calls `hfb_request_exit(code)`. This only sets a flag; once the current handler returns, `hfb_run()` releases the event and returns `code`. It cannot interrupt a handler that never returns. Returning from `main()` records the exit code (shown by the host as `completed`), releases any acquired event and stops the program. A program that has returned can only be started again by reloading it.
+To exit, a handler calls `hfb_request_exit(code)`. This only sets a flag; once the current handler returns, `hfb_run()` releases the event and returns `code`. It cannot interrupt a handler that never returns. Returning from `main()` releases any acquired event and ends the execution, handing control back to the host (see [FPGA Strategies > Introduction > Executions](strategy.md#executions)). The next execution starts from the beginning of `main()` again.
 
 ### Polling
 
 In the polling style, `main()` performs event acquisition and release directly. The advantage is control rather than speed; the loop can be shaped freely (e.g. doing other bounded work between events).
 
-Two functions drive the loop. `hfb_poll_event()` tries to acquire an event and returns 1 when one is acquired, 0 when there is nothing to acquire, and -1 on misuse (e.g. an event is already held); an empty attempt neither consumes nor reserves future input. `hfb_event_done()` releases the acquired event and returns 1 on success, or 0 if it is not the event currently held:
+Two functions drive the loop, and both are inlined into the device strategy, so the loop costs only a few instructions per event. `hfb_poll_event()` tries to acquire an event and returns 1 when one is acquired, 0 when there is nothing to acquire, and -1 on misuse (e.g. an event is already held); an empty attempt neither consumes nor reserves future input. `hfb_event_done()` releases the acquired event and returns 1 on success, or 0 if it is not the event currently held:
 
 ```c
 int main(void) {
@@ -127,9 +126,9 @@ typedef struct {
 } hfb_top_book_t;
 ```
 
-`status` is the instrument's market status. `HFB_OPEN` (17) means the instrument is open for trading; a strategy should not quote on a book in any other state.
+`status` is the instrument's market status. `HFB_OPEN` (17) means the instrument is open for trading; a device strategy should not quote on a book in any other state.
 
-A minimal BOOK handler copies the values it needs into the strategy's state:
+A minimal BOOK handler copies the values it needs into the device strategy's state:
 
 ```c
 static void on_book(const hfb_event_t *event)
@@ -146,7 +145,7 @@ static void on_book(const hfb_event_t *event)
 
 #### Market Depth
 
-Each book holds four price levels per side, and a strategy may follow up to two books, one per instrument. The full depth of both books is available while any event is held, whatever its type; i.e. during a callback, or between `hfb_poll_event()` and `hfb_event_done()`. Both books stay frozen until the event is released.
+Each book holds four price levels per side, and a device strategy may follow up to two books, one per instrument. The full depth of both books is available while any event is held, whatever its type; i.e. during a callback, or between `hfb_poll_event()` and `hfb_event_done()`. Both books stay frozen until the event is released.
 
 `hfb_book_depth_read()` copies all four levels of one book, plus its metadata:
 
@@ -169,13 +168,13 @@ typedef struct {
 } hfb_book_depth_t;
 ```
 
-`slot` is the instrument index (0 or 1). The function returns 0 when that book has not been received yet, for instance in the first moments after the strategy starts, when only one of the two books has arrived.
+`slot` is the instrument index (0 or 1). The function returns 0 when that book has not been received yet, for instance in the first moments after the device strategy starts, when only one of the two books has arrived.
 
 A book being present does not mean it is usable. Check `status`, and check the validity bits before using a level (for instance, a thin market may not have four levels on each side).
 
 When only one level is needed, `hfb_book_level_read(slot, level, &out)` reads just that level into an `hfb_book_level_t`, which is cheaper than copying the whole book. It does not check `status` or the validity bits.
 
-Depth reads are slower than `hfb_read_top_book()`, which only copies values already captured with the event; read only the levels the strategy uses.
+Depth reads are slower than `hfb_read_top_book()`, which only copies values already captured with the event; read only the levels the device strategy uses.
 
 The example below reads both books and checks that they can be used before looking at their levels:
 
@@ -235,11 +234,11 @@ The `client_id` field is the same `clOrdID` assigned at order time, and it's the
 - `HFB_REJECT_REPORT` (204): a rejection;
 - `HFB_BUSINESS_REJECT` (206): a business-level rejection.
 
-Note that a rejected NEW order may arrive as `HFB_NEW_REPORT` with `status == '8'` rather than as `HFB_REJECT_REPORT`. A strategy waiting for its order to finish should treat that combination as a rejection.
+Note that a rejected NEW order may arrive as `HFB_NEW_REPORT` with `status == '8'` rather than as `HFB_REJECT_REPORT`. A device strategy waiting for its order to finish should treat that combination as a rejection.
 
 <!-- TODO: confirm with the OE hardware owner which report kinds put cumQty
      (rather than leavesQty) in this field. hfb_report_finishes() in
-     sdk/runtime/api.c reads it as leaves on TRADE reports. -->
+     fpga/runtime/api.c reads it as leaves on TRADE reports. -->
 `leaves_or_cum_qty` carries either the leaves quantity or the cumulative quantity, depending on the report kind. The SDK helper `hfb_report_finishes(&report, pending_id)` treats a TRADE report with `leaves_or_cum_qty == 0` as a complete fill, i.e. it reads the field as *leaves* on fills. The helper returns 1 when the report closes the order `pending_id` (complete fill, cancel or reject) and 0 otherwise.
 
 A minimal handler decodes the report, keeps the fields it needs for correlation, and branches on the `opcode`:
@@ -277,7 +276,7 @@ static void on_report(const hfb_event_t *event)
 
 ### Timer
 
-A TIMER event carries no payload: `bytes` and `snapshot` are both zero. It exists to wake the handler so you can check whether a deadline has passed. Arm it with `hfb_timer_arm(delay_cycles)`, giving a delay in CPU clock cycles (1 to `UINT32_MAX`); it returns 1 when the timer was armed and 0 when the delay is zero. Cancel a pending timer with `hfb_timer_cancel()`. On arrival there is nothing to read except `event->type == HFB_TIMER`; then check the clock and decide what to do:
+A TIMER event carries no payload; `bytes` and `snapshot` are both zero. It exists to wake the handler so you can check whether a deadline has passed. Arm it with `hfb_timer_arm(delay_cycles)`, giving a delay in CPU clock cycles (1 to `UINT32_MAX`); it returns 1 when the timer was armed and 0 when the delay is zero. Cancel a pending timer with `hfb_timer_cancel()`. On arrival there is nothing to read except `event->type == HFB_TIMER`; then check the clock and decide what to do:
 
 ```c
 static void on_timer(const hfb_event_t *event)
@@ -294,11 +293,11 @@ static void on_timer(const hfb_event_t *event)
 }
 ```
 
-`hfb_cycles()` returns the 64-bit local cycle counter, and `hfb_last_book_cycles()` returns the cycle at which the last book update was accepted, for any instrument (useful to detect a stale book). `PERIOD` is your own interval, in cycles. TIMER is one-shot, so re-arm with `hfb_timer_arm()` inside the handler if you want it to fire again. There is only one timer; a strategy with several deadlines has to arm it for the nearest one.
+`hfb_cycles()` returns the 64-bit local cycle counter, and `hfb_last_book_cycles()` returns the cycle at which the last book update was accepted, for any instrument (useful to detect a stale book). `PERIOD` is your own interval, in cycles. TIMER is one-shot, so re-arm with `hfb_timer_arm()` inside the handler if you want it to fire again. There is only one timer; a device strategy with several deadlines has to arm it for the nearest one.
 
 #### Microseconds and Cycles
 
-Intervals are easier to think about in microseconds than in cycles. The host tells the runtime the device's actual clock frequency before the strategy starts, and the SDK provides three helpers that use it:
+Intervals are easier to think about in microseconds than in cycles. The host tells the runtime the device's actual clock frequency before each execution starts, and the SDK provides three helpers that use it. The clock can change from one release of the hardware to the next, so a device strategy should never assume a frequency of its own:
 
 ```c
 uint64_t hfb_us_to_cycles(uint32_t microseconds);
@@ -308,7 +307,7 @@ int      hfb_timer_arm_us(uint32_t microseconds);
 
 - `hfb_us_to_cycles()` converts a duration in microseconds to cycles.
 - `hfb_elapsed_us()` returns the time between two `hfb_cycles()` readings, in whole microseconds (fractions are truncated).
-- `hfb_timer_arm_us()` arms the timer with a delay in microseconds. It returns 1 on success, and 0 without touching the timer already armed on failure (delay is zero, the clock is unknown, or the delay does not fit in `UINT32_MAX` cycles (about 17 seconds at 252 MHz)).
+- `hfb_timer_arm_us()` arms the timer with a delay in microseconds. It returns 1 on success, and 0 without touching the timer already armed on failure (delay is zero, the clock is unknown, or the delay does not fit in `UINT32_MAX` cycles (about 18 seconds at the current clock of 235 MHz)).
 
 ```c
 static uint64_t period_cycles;

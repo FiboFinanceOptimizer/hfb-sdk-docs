@@ -1,6 +1,6 @@
 # Sending Orders
 
-A strategy sends three kinds of order commands: NEW, MODIFY and CANCEL. Every command goes through the hardware risk guard configured in the `.risk` block (see [Risk Field](configuration.md#risk-field)) before it can leave the FPGA. Orders are always LIMIT orders with DAY time-in-force.
+A device strategy sends three kinds of order commands: NEW, MODIFY and CANCEL. Every command goes through the hardware risk guard before it can leave the FPGA, using the limits the host chose for the execution (see [FPGA Strategies > Introduction > Instruments](strategy.md#instruments)). Orders are always LIMIT orders, with one of three time-in-force values: DAY, IOC or FOK.
 
 Sending never blocks. Each call makes one attempt and returns a status code right away; the exchange's answer arrives later as a REPORT event.
 
@@ -15,7 +15,7 @@ typedef struct {
     uint8_t  bypass,                    /* must be 0 */
              side,                      /* HFB_BID or HFB_ASK */
              type,                      /* HFB_LIMIT */
-             tif,                       /* time-in-force: HFB_DAY */
+             tif,                       /* time-in-force: HFB_DAY, HFB_IOC or HFB_FOK */
              segment,                   /* market segment (filled by the SDK) */
              opcode,                    /* HFB_NEW, HFB_MODIFY or HFB_CANCEL */
              padding1, padding0;
@@ -32,17 +32,17 @@ typedef struct {
 } hfb_order_t;
 ```
 
-The fields a strategy normally works with are `side`, `opcode`, `price`, `quantity`, `client_id` and `timestamp`. `type` and `tif` are set once, when the template is created.
+The fields a device strategy normally works with are `side`, `opcode`, `price`, `quantity`, `client_id` and `timestamp`. `type` and `tif` are tipically set once, when the template is created.
 
 ### Creating the Templates
 
-A template is created with `hfb_order_init()`, which takes the instrument index (0 or 1, as in `.instruments`) and an initial record:
+A template is created with `hfb_order_init()`, which takes the instrument index (0 or 1, see [FPGA Strategies > Introduction > Instruments](strategy.md#instruments)) and an initial record:
 
 ```c
 uint32_t hfb_order_init(uint32_t symbol, const hfb_order_t *initial);
 ```
 
-The template is a copy of `initial`, except for the session, account, security ID, market segment and identity strings, which the SDK fills in from `.orderentry` and from the instrument's definition. `initial` only needs the order type and time-in-force. Set them explicitly, as the risk guard only accepts `HFB_LIMIT` and `HFB_DAY`:
+The template is a copy of `initial`, except for the session, account, security ID, market segment and identity strings, which the SDK fills in from the host's Order Entry session and from the instrument's definition. `initial` only needs the order type and time-in-force. Set them explicitly, as the risk guard only accepts `HFB_LIMIT`, with `HFB_DAY`, `HFB_IOC` or `HFB_FOK`:
 
 ```c
 int main(void)
@@ -57,7 +57,19 @@ int main(void)
 }
 ```
 
-Call it once for each instrument the strategy trades, in `main()`, before entering the event loop. It does not send anything. It returns `HFB_ACCEPTED` on success and `HFB_BAD_RECORD` if there is no instrument at that index. If it fails, there is no point in running the strategy, as no order on that instrument will be sent.
+Call it once for each instrument the device strategy trades, in `main()`, before entering the event loop. It does not send anything. It returns `HFB_ACCEPTED` on success and `HFB_BAD_RECORD` if there is no instrument at that index. If it fails, there is no point in running the device strategy, as no order on that instrument will be sent.
+
+### Time-in-Force
+
+The time-in-force says how long an order may wait at the exchange:
+
+- `HFB_DAY`: the order rests in the book until it fills, is cancelled, or the trading day ends;
+- `HFB_IOC` (immediate or cancel): the order fills as much as it can right away, and whatever is left is cancelled;
+- `HFB_FOK` (fill or kill): the order either fills completely right away, or not at all.
+
+An IOC or FOK order that doesn't fill, or the part of an IOC order that doesn't, comes back as a cancel report, sometimes without an acknowledgement before it.
+
+The value in the template applies to every order sent on that instrument. A device strategy that mixes them, for example resting DAY orders on one side and taking liquidity with IOC orders on the other, changes it with the `HFB_ORDER_TIF` mask described below.
 
 ## Sending an Order
 
@@ -82,7 +94,7 @@ uint32_t hfb_order_send(uint32_t symbol,             /* instrument index */
 | `HFB_ORDER_TYPE`, `HFB_ORDER_TIF` | `type`, `tif` |
 | `HFB_ORDER_DYNAMIC` | all of `opcode`, `side`, `price`, `quantity`, `client_id`, `timestamp` |
 
-There are also masks for the fields filled in by the SDK, which a strategy has no reason to change.
+There are also masks for the fields filled in by the SDK, which a device strategy has no reason to change.
 
 The values are interpreted as follows:
 
@@ -90,6 +102,14 @@ The values are interpreted as follows:
 - `price` and `quantity` use the same integer scale as the book values, so a price read from a BOOK event can be used as is.
 - `client_id` is the client order ID (`clOrdID`). A NEW order needs a fresh one, which you get by calling `hfb_next_client_id()`. The same ID comes back in the `client_id` field of the order's reports, so keep it.
 - `timestamp` should be `hfb_order_timestamp(event)`, where `event` is the event that triggered the order. The host uses it to measure the latency between the market data and the order.
+
+Client IDs are unique across executions: the upper 32 bits of every ID hold a number that identifies the execution, and the lower 32 bits count up from there. That leaves about four billion IDs per execution. The risk guard checks the upper bits too, so always take IDs from `hfb_next_client_id()` rather than making them up. When they run out, `hfb_next_client_id()` returns 0 instead of reusing one, and an order with a client ID of 0 is refused by the risk guard, so check for it:
+
+```c
+update.client_id = hfb_next_client_id();
+if (!update.client_id)
+    return;                 /* no IDs left in this execution */
+```
 
 For example, a NEW order shares nothing with the previous order except the fields the SDK fills in, so it sets all six of the fields above. `HFB_ORDER_DYNAMIC` selects exactly those six:
 
@@ -105,7 +125,7 @@ update.timestamp = hfb_order_timestamp(event);
 uint32_t result = hfb_order_send(0, &update, HFB_ORDER_DYNAMIC);
 ```
 
-Write the mask as a constant expression, as above, whenever possible. `hfb_order_send()` is inlined, and with a constant mask the compiler only emits the work for the selected fields.
+Write the mask as a constant expression, as above, whenever possible. `hfb_order_send()` is inlined, and with a constant mask the compiler only emits the work for the selected fields. A few common masks take an even shorter path through the hardware: `HFB_ORDER_PRICE` alone, `HFB_ORDER_OPERATION | HFB_ORDER_PRICE | HFB_ORDER_TIMESTAMP`, and `HFB_ORDER_PRICE | HFB_ORDER_CLIENT_ID | HFB_ORDER_TIMESTAMP`. The last one suits a device strategy that sends one kind of order over and over, with everything else set once in the template.
 
 The return value says what happened to the attempt:
 
@@ -118,7 +138,7 @@ The return value says what happened to the attempt:
 | `HFB_RISK_REJECTED` (5) | the risk guard refused the order |
 | `HFB_BUSY` (6) | the order engine was still busy with a previous order |
 
-`HFB_ACCEPTED` only means the order is on its way out of the FPGA, not that the exchange has it. Whether the exchange accepted, filled or rejected it is only known from the REPORT events that follow. Only accepted commands count against the `.max_orders` budget.
+`HFB_ACCEPTED` only means the order is on its way out of the FPGA, not that the exchange has it. Whether the exchange accepted, filled or rejected it is only known from the REPORT events that follow. Only accepted commands count against the execution's command budget, `hfb_config.max_orders`.
 
 ### Retrying
 
@@ -130,7 +150,7 @@ hfb_order_send(0, 0, 0);
 
 This resubmits the template exactly as it is, with the same client ID and timestamp. Don't call it after `HFB_ACCEPTED`, as the order would be sent a second time.
 
-Don't loop on `hfb_order_send()` inside a handler waiting for it to succeed. Either try again on a later event, or arm a timer ([Timer](events.md#timer)) and retry when it fires.
+Don't loop on `hfb_order_send()` inside a handler waiting for it to succeed. Either try again on a later event, or arm a timer ([FPGA Strategies > Events > Timer](events.md#timer)) and retry when it fires.
 
 ### Example
 
@@ -172,7 +192,7 @@ static void on_report(const hfb_event_t *event)
 }
 ```
 
-Here `should_buy()` stands for the strategy's own decision logic.
+Here `should_buy()` stands for the device strategy's own decision logic.
 
 ## Modifying and Cancelling Orders
 
@@ -188,7 +208,7 @@ hfb_order_send(0, &update,
                HFB_ORDER_OPERATION | HFB_ORDER_PRICE | HFB_ORDER_TIMESTAMP);
 ```
 
-A CANCEL only needs the right ID and side. The risk guard does not apply the price, quantity or budget limits to cancels, so a strategy can always pull its resting orders, and the price and quantity left in the template do not matter:
+A CANCEL only needs the right ID and side. The risk guard does not apply the price, quantity or budget limits to cancels, so a device strategy can always pull its resting orders, and the price and quantity left in the template do not matter:
 
 ```c
 update.opcode    = HFB_CANCEL;
@@ -196,6 +216,6 @@ update.timestamp = hfb_order_timestamp(event);
 hfb_order_send(0, &update, HFB_ORDER_OPERATION | HFB_ORDER_TIMESTAMP);
 ```
 
-Keep in mind that there is one template per instrument, not one per order. If the strategy has more than one order open on the same instrument, the template holds whatever was sent last. Select `HFB_ORDER_CLIENT_ID`, `HFB_ORDER_SIDE` and `HFB_ORDER_QUANTITY` too, or simply use `HFB_ORDER_DYNAMIC`, so the command goes to the intended order.
+Keep in mind that there is one template per instrument, not one per order. If the device strategy has more than one order open on the same instrument, the template holds whatever was sent last. Select `HFB_ORDER_CLIENT_ID`, `HFB_ORDER_SIDE` and `HFB_ORDER_QUANTITY` too, or simply use `HFB_ORDER_DYNAMIC`, so the command goes to the intended order.
 
-An order is only modified or cancelled once its REPORT says so. Until then, the strategy should treat the order as still live at its old price.
+An order is only modified or cancelled once its REPORT says so. Until then, the device strategy should treat the order as still live at its old price.

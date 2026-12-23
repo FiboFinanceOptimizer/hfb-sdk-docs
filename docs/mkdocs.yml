@@ -1,4 +1,4 @@
-site_name: "HFB SDK 0.0.14: Writing and Deploying a Strategy"
+site_name: "HFB SDK 0.0.15: Writing and Running a Strategy"
 site_author: FIBO
 site_url: https://fibofinanceoptimizer.github.io/hfb-sdk-docs/
 repo_url: https://github.com/FiboFinanceOptimizer/hfb-sdk-docs
@@ -42,9 +42,32 @@ markdown_extensions:
 
 nav:
   - Introduction: index.md
-  - Configuration Metadata: configuration.md
-  - Events: events.md
-  - Sending Orders: sending-orders.md
-  - Telemetry: telemetry.md
-  - Commented Examples: examples.md
-  - Deploying a Strategy: deploying.md
+  - Getting Started:
+    - Installation: getting-started/installation.md
+    - Quickstart: getting-started/quickstart.md
+  - Device (FPGA) Strategies:
+    - Introduction: fpga-strategies/strategy.md
+    - Events: fpga-strategies/events.md
+    - Sending Orders: fpga-strategies/sending-orders.md
+    - Telemetry: fpga-strategies/telemetry.md
+  - Host Applications:
+    - Introduction: host-applications/intro.md
+    - Host Application Setup: host-applications/setup.md
+    - Workers: host-applications/workers.md
+    - Running a Device Strategy: host-applications/fpga-control.md
+  - Host and FPGA Together:
+    - Execution Parameters: host-and-fpga/execution-parameters.md
+  - Building and Running:
+    - Building: building-and-running/building.md
+    - Running: building-and-running/running.md
+    - Configuration Files: building-and-running/configuration-files.md
+  - Examples:
+    - Example Catalog: examples/examples-catalog.md
+    - "Commented Example: A Bid-Joining Quoter": examples/example-bid-join.md
+    - "Walkthrough: configured_quote": examples/example-configured-quote.md
+    - "Walkthrough: selector and longshort": examples/example-selector.md
+  - Reference:
+    - API Reference: reference/api-reference.md
+    - Hardware and Protocols: reference/hardware.md
+    - Migrating from 0.0.14: reference/migration.md
+    - "Legacy: Compiled Configuration": reference/configuration.md

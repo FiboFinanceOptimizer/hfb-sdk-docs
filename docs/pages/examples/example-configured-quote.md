@@ -30,7 +30,7 @@ typedef struct {
 It also has two helpers, written once and used by both programs:
 
 - `quote_params_valid()` checks every field against the example's bounds: a quantity from 1 to 10, an offset of at most 100 ticks, a hold time between 1 ms and 1 s, and so on.
-- `quote_params_encode()` writes the five fields out as little-endian bytes, as described in [Host and FPGA Together > Execution Parameters > In the Host Application](../host-and-fpga/execution-parameters.md#in-the-host-application).
+- `quote_params_encode()` writes the five fields out as little-endian bytes, as described in [Host and FPGA Together > Execution Parameters > Host Application Side](../host-and-fpga/execution-parameters.md#host-application-side).
 
 The header is copied into both directories, so that each one is a complete project on its own. In a project of your own, a single shared header is easier to keep in sync (see [Host and FPGA Together > Execution Parameters > Defining the Parameters](../host-and-fpga/execution-parameters.md#defining-the-parameters)).
 
@@ -78,7 +78,7 @@ The `on_fpga()` callback does three things:
 
 A `Rejected` or `Fault` state throws an exception, which faults the host application and ends it; the example never retries on its own.
 
-The clean-up is the pattern described in [Host Applications > Running a Device Strategy > Who Is in Control](../host-applications/fpga-control.md#who-is-in-control): the reports callback keeps the set of the device strategy's orders that are still open, and once the device strategy is paused, the host application cancels them and waits until `fpga_status()` shows no open order and no pending command. It then prints the positions, which it leaves as they are, and finishes.
+The clean-up is the pattern described in [Host Applications > Running a Device Strategy > Further Notes on Device vs. Host Control](../host-applications/fpga-control.md#further-notes-on-device-vs-host-control): the reports callback keeps the set of the device strategy's orders that are still open, and once the device strategy is paused, the host application cancels them and waits until `fpga_status()` shows no open order and no pending command. It then prints the positions, which it leaves as they are, and finishes.
 
 ## The Strategy
 

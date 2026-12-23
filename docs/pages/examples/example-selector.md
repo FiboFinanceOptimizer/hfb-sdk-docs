@@ -29,7 +29,7 @@ selected.snapshot_source = hfb::FpgaSnapshotSource::Cpu;
 
 There are no parameters: everything the device strategy needs to know is either filled in by the host or a constant in its code.
 
-The order of the instruments is what the device strategy relies on. `DOLV26` becomes instrument 0, with a book and allowed to trade; `WDOV26` becomes instrument 1, allowed to trade but without a book. The device strategy prices both from the one book it has. Swapping the two would hand the device strategy the wrong legs: its startup checks would still pass, since both instruments are tradable and the book is instrument 0's, and it would quote and hedge the wrong contracts. Nothing on either side would notice (see [Host and FPGA Together > What Has to Match > Instruments](../host-and-fpga/contract.md#instruments)).
+The order of the instruments is what the device strategy relies on. `DOLV26` becomes instrument 0, with a book and allowed to trade; `WDOV26` becomes instrument 1, allowed to trade but without a book. The device strategy prices both from the one book it has. Swapping the two would hand the device strategy the wrong legs: its startup checks would still pass, since both instruments are tradable and the book is instrument 0's, and it would quote and hedge the wrong contracts. Nothing on either side would notice (see [Host Applications > Running a Device Strategy > Instruments](../host-applications/fpga-control.md#instruments)).
 
 "Both books are valid" is only a placeholder for the real decision. The point of the example is the shape of the host application: the host watches the market, possibly many instruments of it, and picks the moment and the instruments; the device strategy does the fast part.
 

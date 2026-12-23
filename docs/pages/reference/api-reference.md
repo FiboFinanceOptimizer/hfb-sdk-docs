@@ -9,7 +9,7 @@ This page lists everything in the two APIs, with a pointer to where each item is
 | Name | Purpose | See |
 |---|---|---|
 | `HFB_HOST_CONFIGURED()` | the session is configured by the host; required once | [FPGA Strategies > Introduction > Host Configuration](../fpga-strategies/strategy.md#host-configuration) |
-| `HFB_EXECUTION_PARAMETERS(schema, type)` | declares the parameters the device strategy expects | [Host and FPGA Together > Execution Parameters > In the Strategy](../host-and-fpga/execution-parameters.md#in-the-strategy) |
+| `HFB_EXECUTION_PARAMETERS(schema, type)` | declares the parameters the device strategy expects | [Host and FPGA Together > Execution Parameters > Device Strategy Side](../host-and-fpga/execution-parameters.md#device-strategy-side) |
 | `HFB_STRATEGY_CONFIG({...})` | legacy compiled configuration | [Reference > Legacy: Compiled Configuration](configuration.md) |
 
 ### Events
@@ -47,8 +47,8 @@ This page lists everything in the two APIs, with a pointer to where each item is
 
 | Name | Purpose | See |
 |---|---|---|
-| `hfb_execution_read()` | copy the execution's parameters | [Host and FPGA Together > Execution Parameters > In the Strategy](../host-and-fpga/execution-parameters.md#in-the-strategy) |
-| `hfb_execution_generation()` | the execution's number | [Host and FPGA Together > Execution Parameters > In the Strategy](../host-and-fpga/execution-parameters.md#in-the-strategy) |
+| `hfb_execution_read()` | copy the execution's parameters | [Host and FPGA Together > Execution Parameters > Device Strategy Side](../host-and-fpga/execution-parameters.md#device-strategy-side) |
+| `hfb_execution_generation()` | the execution's number | [Host and FPGA Together > Execution Parameters > Device Strategy Side](../host-and-fpga/execution-parameters.md#device-strategy-side) |
 | `hfb_config` | the execution's limits and identity | [FPGA Strategies > Introduction > Instruments](../fpga-strategies/strategy.md#instruments) |
 | `hfb_symbol_map[]`, `hfb_instrument_permissions[]`, `hfb_instrument_segments[]`, `hfb_instrument_tick()` | what the host found out about each instrument | [FPGA Strategies > Introduction > Instruments](../fpga-strategies/strategy.md#instruments) |
 

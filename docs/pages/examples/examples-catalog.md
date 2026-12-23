@@ -36,7 +36,7 @@ These device strategies need a host application to run them. `selector` works fo
 | `quote` | callbacks | buys at the best bid while flat, then offers the position at the best ask once filled |
 | `lh_oe_probe` | polling | sends a burst of identical orders, to measure the time through the card with `latency_total` (see [Host Applications > Host Application Setup > Runtime](../host-applications/setup.md#runtime)) |
 
-The commented example ([Examples > Commented Example: A Bid-Joining Quoter](examples.md)) builds a device strategy similar to `quote` from scratch, together with a host application to run it.
+The commented example ([Examples > Commented Example: A Bid-Joining Quoter](example-bid-join.md)) builds a device strategy similar to `quote` from scratch, together with a host application to run it.
 
 !!! warning
     The examples are meant to show how the SDK works, not to trade. Only run them against a simulated exchange.
